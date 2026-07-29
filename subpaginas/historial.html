@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Historial — Templo Bíblico El Olivar</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/estilos.css">
+<style>
+/* ── Historial específico ─────────────────────────────── */
+.search-bar {
+  position: relative;
+  flex: 1;
+  max-width: 340px;
+}
+.search-bar input {
+  width: 100%;
+  padding: 9px 14px 9px 38px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--tx1);
+  background: var(--surface);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.search-bar input:focus {
+  border-color: var(--pri);
+  box-shadow: 0 0 0 3px rgba(26,86,219,.1);
+}
+.search-bar .si {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--tx3);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+/* Filter toolbar */
+.filter-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.filter-toolbar select,
+.filter-toolbar input[type="date"] {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--tx1);
+  background: var(--surface);
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color .15s;
+}
+.filter-toolbar select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+}
+.filter-toolbar select:focus,
+.filter-toolbar input[type="date"]:focus {
+  border-color: var(--pri);
+}
+.filter-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+.filter-count {
+  font-size: 12px;
+  color: var(--tx3);
+  margin-left: auto;
+}
+
+/* Tabla de historial */
+.hist-table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.hist-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.hist-table thead tr {
+  border-bottom: 1px solid var(--border);
+  background: var(--page);
+}
+.hist-table thead th {
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tx3);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color .15s;
+}
+.hist-table thead th:hover { color: var(--tx1); }
+.hist-table thead th .sort-icon {
+  margin-left: 4px;
+  opacity: .4;
+  font-size: 10px;
+}
+.hist-table tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background .12s;
+  cursor: pointer;
+}
+.hist-table tbody tr:last-child { border-bottom: none; }
+.hist-table tbody tr:hover { background: var(--page); }
+.hist-table tbody td {
+  padding: 13px 16px;
+  font-size: 13.5px;
+  color: var(--tx2);
+  vertical-align: middle;
+}
+.hist-table tbody td.td-date {
+  color: var(--tx1);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.hist-table tbody td.td-dia {
+  font-size: 11px;
+  color: var(--tx3);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.hist-table .td-evento {
+  font-weight: 600;
+  color: var(--tx1);
+}
+.hist-table .td-mod-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+.hist-table .td-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.hist-table tbody tr:hover .td-actions { opacity: 1; }
+.act-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-xs);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--tx2);
+  transition: all .12s;
+  font-family: 'DM Sans', sans-serif;
+}
+.act-btn:hover {
+  background: var(--pri-light);
+  border-color: var(--pri-border);
+  color: var(--pri-text);
+}
+.act-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+/* Badge modificado */
+.mod-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: var(--amber-bg);
+  color: var(--amber-tx);
+  border: 1px solid var(--amber-bd);
+  font-weight: 600;
+  letter-spacing: .03em;
+}
+.mod-badge::before {
+  content: '';
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Paginación */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--page);
+}
+.page-info {
+  font-size: 12.5px;
+  color: var(--tx3);
+}
+.page-btns {
+  display: flex;
+  gap: 4px;
+}
+.page-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--tx2);
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .12s;
+  font-family: 'DM Sans', sans-serif;
+}
+.page-btn:hover { background: var(--page); border-color: var(--border2); }
+.page-btn.active {
+  background: var(--pri);
+  border-color: var(--pri);
+  color: #fff;
+}
+.page-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+/* Modal detalle */
+.det-overlay {
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,.4);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.det-overlay.open { display: flex; }
+.det-modal {
+  background: var(--surface);
+  border-radius: var(--radius);
+  width: 520px;
+  max-height: 80vh;
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 50px rgba(0,0,0,.15);
+  animation: modalIn .2s ease;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+@keyframes modalIn {
+  from { opacity:0; transform:scale(.96) translateY(8px); }
+  to   { opacity:1; transform:scale(1) translateY(0); }
+}
+.det-head {
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.det-head-left h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--tx1);
+  margin-bottom: 5px;
+}
+.det-head-left p {
+  font-size: 12.5px;
+  color: var(--tx3);
+}
+.det-close {
+  width: 28px; height: 28px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--tx2);
+  transition: all .15s;
+  flex-shrink: 0;
+}
+.det-close:hover { background: var(--page); }
+.det-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+.det-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.det-field label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tx3);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  display: block;
+  margin-bottom: 4px;
+}
+.det-field span {
+  font-size: 13.5px;
+  color: var(--tx1);
+  font-weight: 500;
+}
+.det-foot {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--page);
+}
+
+/* Empty state */
+.empty-state {
+  padding: 60px 20px;
+  text-align: center;
+}
+.empty-state-icon {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--page);
+  border: 1px dashed var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 14px;
+  font-size: 20px;
+  color: var(--tx3);
+}
+.empty-state h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tx1);
+  margin-bottom: 6px;
+}
+.empty-state p {
+  font-size: 13px;
+  color: var(--tx3);
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">
+          <svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
+            <rect x="7.5" y="1" width="3" height="16" rx="1.2" fill="#fff"/>
+            <rect x="2" y="5.5" width="14" height="3" rx="1.2" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="logo-text">Templo Bíblico El Olivar<span>Sistema de Programación</span></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Principal</div>
+      <a class="nav-item" href="index.html">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="1" y="2" width="14" height="12" rx="2"/><path d="M1 6h14M5 2v4M11 2v4"/></svg>
+        Programación Semanal
+      </a>
+      <a class="nav-item active" href="historial.html">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+        Historial
+      </a>
+      <a class="nav-item" href="reportes.html">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 8h8M2 12h10"/></svg>
+        Reportes
+      </a>
+      <div class="nav-label" style="margin-top:12px;">Configuración</div>
+      <a class="nav-item" href="ajustes.html">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.42 1.42M11.53 11.53l1.42 1.42M11.53 4.47l1.42-1.42M3.05 12.95l1.42-1.42"/></svg>
+        Ajustes
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="avatar">PA</div>
+        <div><div class="user-name">Pastor Admin</div><div class="user-role">Administrador</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Historial</h1>
+        <p>Consulta y gestiona los eventos pasados</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" onclick="exportarCSV()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 2v9M5 8l3 3 3-3M3 13h10"/></svg>
+          <span>Exportar</span>
+        </button>
+        <button class="btn btn-primary" onclick="generarPDF()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 2h7l3 3v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M10 2v3h3M5 9h6M5 12h4"/></svg>
+          <span>PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- Stats rápidas -->
+      <div class="stats-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px;">
+        <div class="stat"><div class="stat-label">Total registros</div><div class="stat-val" id="sTotal">—</div><div class="stat-sub"><span class="stat-dot" style="background:var(--pri)"></span>en el historial</div></div>
+        <div class="stat"><div class="stat-label">Presenciales</div><div class="stat-val" id="sPres">—</div><div class="stat-sub"><span class="stat-dot" style="background:var(--green-tx)"></span>realizados</div></div>
+        <div class="stat"><div class="stat-label">Virtuales</div><div class="stat-val" id="sVirt">—</div><div class="stat-sub"><span class="stat-dot" style="background:var(--blue-tx)"></span>en línea</div></div>
+        <div class="stat"><div class="stat-label">Modificados</div><div class="stat-val" id="sMod">—</div><div class="stat-sub"><span class="stat-dot" style="background:#d97706"></span>con cambios</div></div>
+      </div>
+
+      <!-- Barra de filtros -->
+      <div class="filter-toolbar">
+        <div class="search-bar">
+          <i class="fas fa-search si"></i>
+          <input type="text" id="busqueda" placeholder="Buscar por evento, predicador, lugar..." oninput="filtrar()">
+        </div>
+        <div class="filter-divider"></div>
+        <input type="date" id="fechaDesde" onchange="filtrar()" title="Desde">
+        <input type="date" id="fechaHasta" onchange="filtrar()" title="Hasta">
+        <div class="filter-divider"></div>
+        <select id="fTipo" onchange="filtrar()">
+          <option value="">Todos los tipos</option>
+          <option>Servicio Dominical</option>
+          <option>Culto de Damas</option>
+          <option>Reunión de Caballeros</option>
+          <option>Culto de Oración</option>
+          <option>Estudio Bíblico</option>
+          <option>Actividad Juvenil</option>
+          <option>Reunión de Células</option>
+        </select>
+        <select id="fMod" onchange="filtrar()">
+          <option value="">Todas las modalidades</option>
+          <option>Presencial</option>
+          <option>Virtual</option>
+          <option>Libre</option>
+        </select>
+        <button class="btn btn-ghost" onclick="limpiarFiltros()" style="padding:8px 12px;font-size:12.5px;">
+          <svg viewBox="0 0 14 14" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 1l12 12M13 1L1 13"/></svg>
+          Limpiar
+        </button>
+        <span class="filter-count" id="filterCount"></span>
+      </div>
+
+      <!-- Tabla -->
+      <div class="hist-table-wrap">
+        <table class="hist-table">
+          <thead>
+            <tr>
+              <th onclick="ordenar('fecha')">Fecha <i class="fas fa-sort sort-icon"></i></th>
+              <th>Día</th>
+              <th onclick="ordenar('evento')">Evento <i class="fas fa-sort sort-icon"></i></th>
+              <th>Modalidad</th>
+              <th onclick="ordenar('hora')">Hora <i class="fas fa-sort sort-icon"></i></th>
+              <th>Lugar</th>
+              <th>Predicador</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tablaBody"></tbody>
+        </table>
+        <div class="pagination">
+          <span class="page-info" id="pageInfo"></span>
+          <div class="page-btns" id="pageBtns"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal detalle -->
+<div class="det-overlay" id="detOverlay" onclick="cerrarDetalle(event)">
+  <div class="det-modal" onclick="event.stopPropagation()">
+    <div class="det-head">
+      <div class="det-head-left">
+        <h3 id="detTitulo">—</h3>
+        <p id="detFecha">—</p>
+      </div>
+      <button class="det-close" onclick="cerrarDetalle()">
+        <svg viewBox="0 0 14 14" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 1l12 12M13 1L1 13"/></svg>
+      </button>
+    </div>
+    <div class="det-body">
+      <div class="det-grid" id="detGrid"></div>
+    </div>
+    <div class="det-foot">
+      <span id="detMod" class="badge"></span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost" onclick="cerrarDetalle()">Cerrar</button>
+        <button class="btn btn-primary" onclick="duplicarActual()">
+          <svg viewBox="0 0 14 14" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="4" width="9" height="9" rx="1.5"/><path d="M1 10V2a1 1 0 0 1 1-1h8"/></svg>
+          Duplicar en programación
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="notif"></div>
+
+<script>
+const DIAS_ES = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+// Datos de ejemplo — en producción vendrían de Firebase
+const historialData = generarDatos();
+
+function generarDatos() {
+  const tipos = ['Servicio Dominical','Culto de Damas','Reunión de Caballeros','Culto de Oración','Estudio Bíblico','Actividad Juvenil','Reunión de Células'];
+  const mods  = ['Presencial','Virtual','Presencial','Presencial','Virtual','Libre'];
+  const lugares = ['Templo Principal','Zoom','Sala de oración','Casa Hermano Pedro','Auditorio'];
+  const predicadores = ['Hno. Moises','Hna. Ana Reyes','Hno. Juan Pérez','Pastor Roberto','Hna. Carmen López','Hno. David Ruiz'];
+  const dirigentes   = ['Hno. Carlos','Hna. María','Hno. Pedro','Hno. Luis','Hna. Rosa'];
+  const arr = [];
+  const hoy = new Date();
+  for (let i = 0; i < 48; i++) {
+    const d = new Date(hoy);
+    d.setDate(hoy.getDate() - (i * 3 + Math.floor(Math.random()*3)));
+    const tipo = tipos[Math.floor(Math.random()*tipos.length)];
+    const mod  = mods[Math.floor(Math.random()*mods.length)];
+    arr.push({
+      id: i+1,
+      fecha: d,
+      dia: DIAS_ES[d.getDay()],
+      evento: tipo,
+      modalidad: mod,
+      hora: `${7+Math.floor(Math.random()*13)}:${Math.random()>.5?'30':'00'}`,
+      lugar: mod === 'Virtual' ? 'Zoom' : lugares[Math.floor(Math.random()*lugares.length)],
+      predicador: predicadores[Math.floor(Math.random()*predicadores.length)],
+      dirige: dirigentes[Math.floor(Math.random()*dirigentes.length)],
+      actividad: 'La gracia de Dios',
+      notas: Math.random()>.6 ? 'Se realizó con normalidad.' : '',
+      modificado: Math.random() > .75
+    });
+  }
+  return arr.sort((a,b) => b.fecha - a.fecha);
+}
+
+let datos = [...historialData];
+let paginaActual = 1;
+const POR_PAGINA = 10;
+let detalleActual = null;
+
+function hora12(h) {
+  if (!h) return '';
+  const [hh, mm] = h.split(':');
+  let n = parseInt(hh);
+  const ap = n >= 12 ? 'pm' : 'am';
+  n = n % 12 || 12;
+  return `${n}:${mm}${ap}`;
+}
+
+function fmtFecha(d) {
+  return `${String(d.getDate()).padStart(2,'0')} ${MESES[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function badgeCls(mod) {
+  return mod === 'Virtual' ? 'badge-virtual' : mod === 'Libre' ? 'badge-libre' : 'badge-presencial';
+}
+
+function colorDot(mod) {
+  return mod === 'Virtual' ? 'var(--blue-tx)' : mod === 'Libre' ? 'var(--gray-tx)' : 'var(--green-tx)';
+}
+
+function renderTabla() {
+  const body = document.getElementById('tablaBody');
+  const inicio = (paginaActual - 1) * POR_PAGINA;
+  const fin = Math.min(inicio + POR_PAGINA, datos.length);
+  const pagina = datos.slice(inicio, fin);
+
+  if (datos.length === 0) {
+    body.innerHTML = `<tr><td colspan="8"><div class="empty-state">
+      <div class="empty-state-icon"><i class="fas fa-clock"></i></div>
+      <h3>Sin resultados</h3>
+      <p>No se encontraron eventos con los filtros aplicados.</p>
+    </div></td></tr>`;
+    return;
+  }
+
+  body.innerHTML = pagina.map(ev => `
+    <tr onclick="abrirDetalle(${ev.id})">
+      <td class="td-date">${fmtFecha(ev.fecha)}</td>
+      <td class="td-dia">${ev.dia}</td>
+      <td class="td-evento">
+        ${ev.evento}
+        ${ev.modificado ? '<span class="mod-badge" style="margin-left:6px;vertical-align:middle;">Editado</span>' : ''}
+      </td>
+      <td>
+        <span class="badge ${badgeCls(ev.modalidad)}">
+          <span class="td-mod-dot" style="background:${colorDot(ev.modalidad)}"></span>
+          ${ev.modalidad}
+        </span>
+      </td>
+      <td>${hora12(ev.hora)}</td>
+      <td>${ev.lugar}</td>
+      <td>${ev.predicador}</td>
+      <td>
+        <div class="td-actions">
+          <button class="act-btn" onclick="event.stopPropagation();duplicar(${ev.id})">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="4" width="9" height="9" rx="1.5"/><path d="M1 10V2a1 1 0 0 1 1-1h8"/></svg>
+            Duplicar
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  // Paginación
+  const totalPags = Math.ceil(datos.length / POR_PAGINA);
+  document.getElementById('pageInfo').textContent = `${inicio+1}–${fin} de ${datos.length} registros`;
+
+  const btns = document.getElementById('pageBtns');
+  let html = `<button class="page-btn" onclick="irPag(${paginaActual-1})" ${paginaActual===1?'disabled':''}>
+    <svg viewBox="0 0 10 10" width="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1L3 5l4 4"/></svg>
+  </button>`;
+  for (let p = Math.max(1, paginaActual-2); p <= Math.min(totalPags, paginaActual+2); p++) {
+    html += `<button class="page-btn ${p===paginaActual?'active':''}" onclick="irPag(${p})">${p}</button>`;
+  }
+  html += `<button class="page-btn" onclick="irPag(${paginaActual+1})" ${paginaActual===totalPags?'disabled':''}>
+    <svg viewBox="0 0 10 10" width="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 1l4 4-4 4"/></svg>
+  </button>`;
+  btns.innerHTML = html;
+}
+
+function irPag(p) {
+  const total = Math.ceil(datos.length / POR_PAGINA);
+  if (p < 1 || p > total) return;
+  paginaActual = p;
+  renderTabla();
+}
+
+function filtrar() {
+  const q    = document.getElementById('busqueda').value.toLowerCase();
+  const tipo = document.getElementById('fTipo').value;
+  const mod  = document.getElementById('fMod').value;
+  const desde = document.getElementById('fechaDesde').value ? new Date(document.getElementById('fechaDesde').value) : null;
+  const hasta = document.getElementById('fechaHasta').value ? new Date(document.getElementById('fechaHasta').value + 'T23:59:59') : null;
+
+  datos = historialData.filter(ev => {
+    if (q && ![ev.evento, ev.predicador, ev.dirige, ev.lugar, ev.actividad].some(s => s && s.toLowerCase().includes(q))) return false;
+    if (tipo && ev.evento !== tipo) return false;
+    if (mod && ev.modalidad !== mod) return false;
+    if (desde && ev.fecha < desde) return false;
+    if (hasta && ev.fecha > hasta) return false;
+    return true;
+  });
+  paginaActual = 1;
+  document.getElementById('filterCount').textContent = datos.length !== historialData.length ? `${datos.length} resultados` : '';
+  renderTabla();
+  actualizarStats();
+}
+
+function limpiarFiltros() {
+  document.getElementById('busqueda').value = '';
+  document.getElementById('fTipo').value = '';
+  document.getElementById('fMod').value = '';
+  document.getElementById('fechaDesde').value = '';
+  document.getElementById('fechaHasta').value = '';
+  datos = [...historialData];
+  paginaActual = 1;
+  document.getElementById('filterCount').textContent = '';
+  renderTabla();
+  actualizarStats();
+}
+
+function ordenar(campo) {
+  datos.sort((a, b) => {
+    if (campo === 'fecha') return b.fecha - a.fecha;
+    if (campo === 'hora') return a.hora.localeCompare(b.hora);
+    return (a[campo] || '').localeCompare(b[campo] || '');
+  });
+  renderTabla();
+}
+
+function actualizarStats() {
+  document.getElementById('sTotal').textContent = datos.length;
+  document.getElementById('sPres').textContent = datos.filter(e => e.modalidad === 'Presencial').length;
+  document.getElementById('sVirt').textContent = datos.filter(e => e.modalidad === 'Virtual').length;
+  document.getElementById('sMod').textContent  = datos.filter(e => e.modificado).length;
+}
+
+function abrirDetalle(id) {
+  const ev = historialData.find(e => e.id === id);
+  if (!ev) return;
+  detalleActual = ev;
+
+  document.getElementById('detTitulo').textContent = ev.evento;
+  document.getElementById('detFecha').textContent = `${ev.dia}, ${fmtFecha(ev.fecha)}`;
+  document.getElementById('detMod').className = `badge ${badgeCls(ev.modalidad)}`;
+  document.getElementById('detMod').textContent = ev.modalidad;
+
+  const campos = [
+    ['Hora', hora12(ev.hora)],
+    ['Lugar', ev.lugar],
+    ['Dirige', ev.dirige],
+    ['Predica', ev.predicador],
+    ['Actividad', ev.actividad],
+    ['Notas', ev.notas || '—'],
+  ];
+
+  document.getElementById('detGrid').innerHTML = campos.map(([label, val]) => `
+    <div class="det-field">
+      <label>${label}</label>
+      <span>${val || '—'}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('detOverlay').classList.add('open');
+}
+
+function cerrarDetalle(e) {
+  if (e && e.target !== document.getElementById('detOverlay')) return;
+  document.getElementById('detOverlay').classList.remove('open');
+  detalleActual = null;
+}
+
+function duplicar(id) {
+  const ev = historialData.find(e => e.id === id);
+  notificar(`✓ "${ev.evento}" copiado a programación`, 'ok');
+}
+
+function duplicarActual() {
+  if (detalleActual) duplicar(detalleActual.id);
+  cerrarDetalle();
+}
+
+function exportarCSV() {
+  const encabezado = 'Fecha,Día,Evento,Modalidad,Hora,Lugar,Predicador\n';
+  const filas = datos.map(ev =>
+    `${fmtFecha(ev.fecha)},${ev.dia},"${ev.evento}",${ev.modalidad},${hora12(ev.hora)},"${ev.lugar}","${ev.predicador}"`
+  ).join('\n');
+  const blob = new Blob([encabezado + filas], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'historial_tbo.csv'; a.click();
+  notificar('✓ CSV exportado', 'ok');
+}
+
+function notificar(msg, tipo) {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.className = tipo === 'ok' ? 'notif-ok' : 'notif-err';
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+
+// Init
+actualizarStats();
+renderTabla();
+</script>
+</body>
+</html>

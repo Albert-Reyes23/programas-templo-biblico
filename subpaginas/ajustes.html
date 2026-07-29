@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ajustes — Templo Bíblico El Olivar</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/estilos.css">
+<style>
+  /* Estilos específicos para la página de ajustes */
+  .back-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    color: var(--pri);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    transition: background 0.15s;
+  }
+  
+  .back-button:hover {
+    background: var(--pri-light);
+  }
+  
+  .back-button i {
+    font-size: 16px;
+  }
+  
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  @media (max-width: 900px) {
+    .back-button {
+      padding: 6px 10px;
+    }
+    
+    .back-button span {
+      display: none;
+    }
+    
+    .back-button i {
+      font-size: 18px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">
+          <svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
+            <rect x="7.5" y="1" width="3" height="16" rx="1.2" fill="#fff"/>
+            <rect x="2" y="5.5" width="14" height="3" rx="1.2" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          Templo Bíblico El Olivar
+          <span>Sistema de Programación</span>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Principal</div>
+      <a class="nav-item" href="../index.html">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <rect x="2" y="2" width="5" height="5" rx="1"/>
+          <rect x="9" y="2" width="5" height="5" rx="1"/>
+          <rect x="2" y="9" width="5" height="5" rx="1"/>
+          <rect x="9" y="9" width="5" height="5" rx="1"/>
+        </svg>
+        Programación
+      </a>
+      <div class="nav-label" style="margin-top:12px;">Configuración</div>
+      <a class="nav-item active" href="ajustes.html">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="8" cy="8" r="2.5"/>
+          <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.42 1.42M11.53 11.53l1.42 1.42M11.53 4.47l1.42-1.42M3.05 12.95l1.42-1.42"/>
+        </svg>
+        Ajustes
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="avatar">PA</div>
+        <div>
+          <div class="user-name">TBO</div>
+          <div class="user-role">Administrador</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="back-button" onclick="volverAProgramacion()" title="Volver a la programación">
+          <i class="fas fa-arrow-left"></i>
+          <span>Volver</span>
+        </button>
+        <div>
+          <h1>Ajustes</h1>
+          <p>Personaliza el sistema según las necesidades del templo</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div style="max-width:600px;">
+
+        <!-- Modo Oscuro/Claro -->
+        <div class="panel" style="margin-bottom:20px;">
+          <div class="panel-head">
+            <i class="fas fa-moon"></i>
+            Modo de visualización
+          </div>
+          <div class="panel-body">
+            <div style="display:flex;gap:12px;">
+              <button class="theme-toggle-btn" id="btnModoClaro" onclick="setTheme('light')">
+                <i class="fas fa-sun"></i>
+                Claro
+              </button>
+              <button class="theme-toggle-btn" id="btnModoOscuro" onclick="setTheme('dark')">
+                <i class="fas fa-moon"></i>
+                Oscuro
+              </button>
+            </div>
+            <div style="margin-top:12px;font-size:12px;color:var(--tx3);">
+              Selecciona el modo que prefieras para visualizar el sistema.
+            </div>
+          </div>
+        </div>
+
+        <!-- Apariencia -->
+        <div class="panel" style="margin-bottom:20px;">
+          <div class="panel-head">
+            <i class="fas fa-palette"></i>
+            Apariencia
+          </div>
+          <div class="panel-body">
+
+            <div class="fg">
+              <label>Color principal del sistema</label>
+              <div style="display:flex;align-items:center;gap:12px;margin-top:4px;">
+                <input
+                  type="color"
+                  id="colorPrimario"
+                  style="
+                    width:48px;height:48px;
+                    border:2px solid var(--border);
+                    border-radius:10px;
+                    cursor:pointer;
+                    padding:2px;
+                    background:var(--surface);
+                  "
+                >
+                <div>
+                  <div style="font-size:13px;font-weight:500;color:var(--tx1);">Color del sistema</div>
+                  <div style="font-size:12px;color:var(--tx3);margin-top:2px;">
+                    Se aplica a botones, badges y enlaces
+                  </div>
+                </div>
+              </div>
+
+              <!-- Paleta de colores rápidos -->
+              <div style="margin-top:14px;">
+                <div style="font-size:11px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">
+                  Colores rápidos
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;" id="paletaRapida">
+                  <!-- se inyectan dinámicamente -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Información de la iglesia -->
+        <div class="panel" style="margin-bottom:20px;">
+          <div class="panel-head">
+            <i class="fas fa-church"></i>
+            Información de la iglesia
+          </div>
+          <div class="panel-body">
+
+            <div class="fg">
+              <label>Nombre de la iglesia</label>
+              <input
+                type="text"
+                id="nombreIglesia"
+                placeholder="Templo Bíblico El Olivar"
+              >
+            </div>
+
+            <div class="fg">
+              <label>
+                <i class="fab fa-whatsapp" style="color:#25d366;"></i>
+                Número de WhatsApp (con código de país)
+              </label>
+              <input
+                type="text"
+                id="telefonoWhatsApp"
+                placeholder="18091234567"
+              >
+              <div style="font-size:11px;color:var(--tx3);margin-top:4px;">
+                Ejemplo: 18091234567 (sin +, sin espacios, sin guiones)
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Botón guardar -->
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="guardarAjustesYVolver()" style="flex:1;justify-content:center;">
+            <i class="fas fa-save"></i>
+            Guardar y volver
+          </button>
+          <button class="btn btn-ghost" onclick="guardarAjustes()">
+            <i class="fas fa-check"></i>
+            Solo guardar
+          </button>
+          <button class="btn btn-ghost" onclick="restaurarDefecto()">
+            <i class="fas fa-undo"></i>
+            Restaurar
+          </button>
+        </div>
+
+        <!-- Notif inline -->
+        <div id="notifAjustes" style="
+          display:none;
+          margin-top:14px;
+          padding:12px 16px;
+          border-radius:10px;
+          font-size:13px;
+          font-weight:500;
+        "></div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { GestorAjustes } from "../gestores/GestorAjustes.js";
+
+const gestor = new GestorAjustes();
+
+// Colores rápidos predefinidos
+const PALETA = [
+    { color: "#1a56db", nombre: "Azul"      },
+    { color: "#7c3aed", nombre: "Morado"    },
+    { color: "#059669", nombre: "Verde"     },
+    { color: "#d97706", nombre: "Ámbar"     },
+    { color: "#dc2626", nombre: "Rojo"      },
+    { color: "#0891b2", nombre: "Cian"      },
+    { color: "#0f172a", nombre: "Oscuro"    },
+    { color: "#be123c", nombre: "Granate"   },
+];
+
+// Inyectar paleta
+const contenedor = document.getElementById("paletaRapida");
+
+PALETA.forEach(({ color, nombre }) => {
+    const btn = document.createElement("button");
+    btn.title = nombre;
+    btn.style.cssText = `
+        width:32px;height:32px;
+        border-radius:8px;
+        background:${color};
+        border:2px solid transparent;
+        cursor:pointer;
+        transition:transform .15s,border-color .15s;
+    `;
+    btn.addEventListener("mouseenter", () => { btn.style.transform = "scale(1.15)"; });
+    btn.addEventListener("mouseleave", () => { btn.style.transform = "scale(1)"; });
+    btn.addEventListener("click", () => {
+        document.getElementById("colorPrimario").value = color;
+        contenedor.querySelectorAll("button").forEach(b => { b.style.borderColor = "transparent"; });
+        btn.style.borderColor = "#fff";
+    });
+    contenedor.appendChild(btn);
+});
+
+// Cargar valores actuales
+const ajustes = gestor.obtener();
+
+document.getElementById("colorPrimario").value = ajustes.colorPrimario;
+document.getElementById("nombreIglesia").value = ajustes.nombreIglesia;
+document.getElementById("telefonoWhatsApp").value = ajustes.telefonoWhatsApp;
+
+// Aplicar al cargar la página
+gestor.aplicar();
+
+// Función para cambiar tema
+window.setTheme = function(theme) {
+    if (theme === 'dark') {
+        document.body.classList.add('dark-mode');
+        localStorage.setItem('theme', 'dark');
+    } else {
+        document.body.classList.remove('dark-mode');
+        localStorage.setItem('theme', 'light');
+    }
+    
+    // Actualizar botones activos
+    const btnClaro = document.getElementById('btnModoClaro');
+    const btnOscuro = document.getElementById('btnModoOscuro');
+    if (btnClaro && btnOscuro) {
+        if (theme === 'dark') {
+            btnClaro.classList.remove('active');
+            btnOscuro.classList.add('active');
+        } else {
+            btnClaro.classList.add('active');
+            btnOscuro.classList.remove('active');
+        }
+    }
+};
+
+// Cargar tema guardado
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'dark') {
+    setTheme('dark');
+} else {
+    setTheme('light');
+}
+
+// Mostrar notificación
+function mostrarNotificacion(mensaje, esExito = true) {
+    const notif = document.getElementById("notifAjustes");
+    notif.textContent = mensaje;
+    notif.style.display = "block";
+    if (esExito) {
+        notif.style.background = "var(--green-bg)";
+        notif.style.color = "var(--green-tx)";
+        notif.style.border = "1px solid var(--green-bd)";
+    } else {
+        notif.style.background = "var(--red-bg)";
+        notif.style.color = "var(--red-tx)";
+        notif.style.border = "1px solid var(--red-bd)";
+    }
+    setTimeout(() => { notif.style.display = "none"; }, 3000);
+}
+
+// Guardar ajustes
+window.guardarAjustes = function() {
+    const theme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+    
+    gestor.guardar({
+        colorPrimario: document.getElementById("colorPrimario").value,
+        nombreIglesia: document.getElementById("nombreIglesia").value.trim() || "Templo Bíblico El Olivar",
+        telefonoWhatsApp: document.getElementById("telefonoWhatsApp").value.trim(),
+        theme: theme
+    });
+    
+    localStorage.setItem('theme', theme);
+    mostrarNotificacion("✓ Ajustes guardados correctamente", true);
+};
+
+// Guardar ajustes y volver a la programación
+window.guardarAjustesYVolver = function() {
+    guardarAjustes();
+    setTimeout(() => {
+        window.location.href = '../index.html';
+    }, 500);
+};
+
+// Función para volver sin guardar
+window.volverAProgramacion = function() {
+    window.location.href = '../index.html';
+};
+
+// Restaurar
+window.restaurarDefecto = function() {
+    if (!confirm("¿Restaurar todos los ajustes a los valores por defecto?")) return;
+
+    gestor.guardar({
+        colorPrimario: "#1a56db",
+        nombreIglesia: "Templo Bíblico El Olivar",
+        telefonoWhatsApp: "",
+        theme: "light"
+    });
+
+    document.getElementById("colorPrimario").value = "#1a56db";
+    document.getElementById("nombreIglesia").value = "Templo Bíblico El Olivar";
+    document.getElementById("telefonoWhatsApp").value = "";
+    setTheme('light');
+    mostrarNotificacion("✓ Ajustes restaurados a valores por defecto", true);
+};
+</script>
+</body>
+</html>

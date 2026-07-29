@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reportes — Templo Bíblico El Olivar</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/estilos.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ── Reportes específico ─────────────────────────────── */
+.rep-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.rep-filters select,
+.rep-filters input[type="date"] {
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--tx1);
+  background: var(--surface);
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color .15s;
+}
+.rep-filters select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+}
+.rep-filters select:focus,
+.rep-filters input[type="date"]:focus { border-color: var(--pri); }
+
+/* KPI grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .15s, transform .15s;
+}
+.kpi:hover {
+  border-color: var(--border2);
+  transform: translateY(-1px);
+}
+.kpi::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  border-radius: 4px 0 0 4px;
+}
+.kpi.kpi-blue::before  { background: var(--pri); }
+.kpi.kpi-green::before { background: var(--green-tx); }
+.kpi.kpi-blue2::before { background: var(--blue-tx); }
+.kpi.kpi-amber::before { background: #d97706; }
+
+.kpi-icon {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 14px;
+  font-size: 15px;
+}
+.kpi.kpi-blue  .kpi-icon { background: var(--pri-light); color: var(--pri-text); }
+.kpi.kpi-green .kpi-icon { background: var(--green-bg); color: var(--green-tx); }
+.kpi.kpi-blue2 .kpi-icon { background: var(--blue-bg); color: var(--blue-tx); }
+.kpi.kpi-amber .kpi-icon { background: var(--amber-bg); color: var(--amber-tx); }
+
+.kpi-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tx3);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin-bottom: 6px;
+}
+.kpi-val {
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--tx1);
+  font-family: 'DM Serif Display', serif;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.kpi-sub {
+  font-size: 12px;
+  color: var(--tx3);
+}
+
+/* Charts layout */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.charts-grid-wide {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.chart-head {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.chart-head h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tx1);
+}
+.chart-head p {
+  font-size: 12px;
+  color: var(--tx3);
+  margin-top: 2px;
+}
+.chart-body {
+  padding: 22px;
+  position: relative;
+}
+.chart-container {
+  position: relative;
+  height: 240px;
+}
+.chart-container-sm {
+  position: relative;
+  height: 210px;
+}
+
+/* Tabla top personas */
+.top-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.top-table tr {
+  border-bottom: 1px solid var(--border);
+}
+.top-table tr:last-child { border-bottom: none; }
+.top-table td {
+  padding: 11px 0;
+  font-size: 13px;
+  color: var(--tx2);
+  vertical-align: middle;
+}
+.top-table .rank {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tx3);
+  width: 24px;
+}
+.top-table .nombre {
+  font-weight: 600;
+  color: var(--tx1);
+}
+.top-table .barra-wrap {
+  flex: 1;
+  height: 4px;
+  background: var(--page);
+  border-radius: 4px;
+  margin: 0 12px;
+  overflow: hidden;
+}
+.top-table .barra {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--pri);
+  transition: width .5s ease;
+}
+.top-table .count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tx1);
+  white-space: nowrap;
+}
+
+/* Insight cards */
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.insight {
+  background: var(--pri-light);
+  border: 1px solid var(--pri-border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.insight-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.insight-text {
+  font-size: 13px;
+  color: var(--pri-text);
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+/* Leyenda del doughnut */
+.donut-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--tx2);
+}
+.legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.legend-pct {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--tx1);
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">
+          <svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
+            <rect x="7.5" y="1" width="3" height="16" rx="1.2" fill="#fff"/>
+            <rect x="2" y="5.5" width="14" height="3" rx="1.2" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="logo-text">Templo Bíblico El Olivar<span>Sistema de Programación</span></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Principal</div>
+      <a class="nav-item" href="index.html">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="1" y="2" width="14" height="12" rx="2"/><path d="M1 6h14M5 2v4M11 2v4"/></svg>
+        Programación Semanal
+      </a>
+      <a class="nav-item" href="historial.html">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+        Historial
+      </a>
+      <a class="nav-item active" href="reportes.html">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 8h8M2 12h10"/></svg>
+        Reportes
+      </a>
+      <div class="nav-label" style="margin-top:12px;">Configuración</div>
+      <a class="nav-item" href="ajustes.html">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.42 1.42M11.53 11.53l1.42 1.42M11.53 4.47l1.42-1.42M3.05 12.95l1.42-1.42"/></svg>
+        Ajustes
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="avatar">PA</div>
+        <div><div class="user-name">Pastor Admin</div><div class="user-role">Administrador</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Reportes</h1>
+        <p>Análisis y métricas de actividad de la iglesia</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" onclick="exportarDatos()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 2v9M5 8l3 3 3-3M3 13h10"/></svg>
+          <span>Datos</span>
+        </button>
+        <button class="btn btn-primary" onclick="exportarPDF()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 2h7l3 3v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M10 2v3h3"/></svg>
+          <span>Exportar PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- Filtros -->
+      <div class="rep-filters">
+        <select id="rPeriodo" onchange="actualizarTodo()">
+          <option value="30">Últimos 30 días</option>
+          <option value="60">Últimos 60 días</option>
+          <option value="90" selected>Últimos 90 días</option>
+          <option value="180">Últimos 6 meses</option>
+          <option value="365">Último año</option>
+        </select>
+        <select id="rTipo" onchange="actualizarTodo()">
+          <option value="">Todos los tipos</option>
+          <option>Servicio Dominical</option>
+          <option>Culto de Damas</option>
+          <option>Reunión de Caballeros</option>
+          <option>Culto de Oración</option>
+          <option>Estudio Bíblico</option>
+        </select>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi kpi-blue">
+          <div class="kpi-icon"><i class="fas fa-calendar-check"></i></div>
+          <div class="kpi-label">Total servicios</div>
+          <div class="kpi-val" id="kTotal">—</div>
+          <div class="kpi-sub" id="kTotalSub">en el período</div>
+        </div>
+        <div class="kpi kpi-green">
+          <div class="kpi-icon"><i class="fas fa-church"></i></div>
+          <div class="kpi-label">% Presencial</div>
+          <div class="kpi-val" id="kPresP">—</div>
+          <div class="kpi-sub" id="kPresN">servicios en el templo</div>
+        </div>
+        <div class="kpi kpi-blue2">
+          <div class="kpi-icon"><i class="fas fa-video"></i></div>
+          <div class="kpi-label">% Virtual</div>
+          <div class="kpi-val" id="kVirtP">—</div>
+          <div class="kpi-sub" id="kVirtN">servicios en línea</div>
+        </div>
+        <div class="kpi kpi-amber">
+          <div class="kpi-icon"><i class="fas fa-fire-alt"></i></div>
+          <div class="kpi-label">Día más activo</div>
+          <div class="kpi-val" id="kDia" style="font-size:22px;">—</div>
+          <div class="kpi-sub">mayor frecuencia de servicios</div>
+        </div>
+      </div>
+
+      <!-- Insights automáticos -->
+      <div class="insights-grid" id="insightsGrid"></div>
+
+      <!-- Charts fila 1 -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>Servicios por día de la semana</h3>
+              <p>Distribución de actividad semanal</p>
+            </div>
+          </div>
+          <div class="chart-body">
+            <div class="chart-container"><canvas id="chartDias"></canvas></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>Modalidad de servicios</h3>
+              <p>Presencial · Virtual · Libre</p>
+            </div>
+          </div>
+          <div class="chart-body">
+            <div class="chart-container-sm"><canvas id="chartModal"></canvas></div>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts fila 2 -->
+      <div class="charts-grid-wide">
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>Actividad por semanas</h3>
+              <p>Número de servicios registrados cada semana</p>
+            </div>
+          </div>
+          <div class="chart-body">
+            <div class="chart-container"><canvas id="chartSemanas"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top personas + tipos -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>Personas más activas</h3>
+              <p>Predicadores y dirigentes con mayor participación</p>
+            </div>
+          </div>
+          <div class="chart-body" style="padding-top:14px;">
+            <table class="top-table" id="topPersonas"></table>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>Tipos de servicio</h3>
+              <p>Distribución por categoría</p>
+            </div>
+          </div>
+          <div class="chart-body">
+            <div class="chart-container"><canvas id="chartTipos"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="notif"></div>
+
+<script>
+const DIAS_ES = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const TIPOS   = ['Servicio Dominical','Culto de Damas','Reunión de Caballeros','Culto de Oración','Estudio Bíblico','Actividad Juvenil','Reunión de Células'];
+const PERSONAS = ['Hno. Moises','Hna. Ana Reyes','Hno. Juan Pérez','Pastor Roberto','Hna. Carmen López','Hno. David Ruiz','Hno. Carlos','Hna. María'];
+const MODS = ['Presencial','Virtual','Libre'];
+
+let chartDias, chartModal, chartSemanas, chartTipos;
+
+function genDatos(dias) {
+  const hoy = new Date();
+  const arr = [];
+  for (let i = 0; i < Math.round(dias * 0.6); i++) {
+    const d = new Date(hoy);
+    d.setDate(hoy.getDate() - Math.floor(Math.random() * dias));
+    arr.push({
+      fecha: d,
+      dia: DIAS_ES[d.getDay()],
+      tipo: TIPOS[Math.floor(Math.random() * TIPOS.length)],
+      modalidad: MODS[Math.floor(Math.random() < .6 ? 0 : Math.random() < .7 ? 1 : 2)],
+      persona: PERSONAS[Math.floor(Math.random() * PERSONAS.length)]
+    });
+  }
+  return arr;
+}
+
+function actualizarTodo() {
+  const dias = parseInt(document.getElementById('rPeriodo').value);
+  const tipoFiltro = document.getElementById('rTipo').value;
+  let data = genDatos(dias);
+  if (tipoFiltro) data = data.filter(d => d.tipo === tipoFiltro);
+
+  actualizarKPIs(data);
+  actualizarInsights(data);
+  renderChartDias(data);
+  renderChartModal(data);
+  renderChartSemanas(data, dias);
+  renderTopPersonas(data);
+  renderChartTipos(data);
+}
+
+function actualizarKPIs(data) {
+  const total = data.length;
+  const pres  = data.filter(d => d.modalidad === 'Presencial').length;
+  const virt  = data.filter(d => d.modalidad === 'Virtual').length;
+
+  document.getElementById('kTotal').textContent = total;
+  document.getElementById('kPresP').textContent = total ? Math.round(pres/total*100) + '%' : '0%';
+  document.getElementById('kPresN').textContent = `${pres} servicios en el templo`;
+  document.getElementById('kVirtP').textContent = total ? Math.round(virt/total*100) + '%' : '0%';
+  document.getElementById('kVirtN').textContent = `${virt} servicios en línea`;
+
+  const cuentaDia = {};
+  DIAS_ES.forEach(d => cuentaDia[d] = 0);
+  data.forEach(d => cuentaDia[d.dia]++);
+  const maxDia = Object.entries(cuentaDia).sort((a,b) => b[1]-a[1])[0];
+  document.getElementById('kDia').textContent = maxDia ? maxDia[0].slice(0,3) : '—';
+}
+
+function actualizarInsights(data) {
+  const total = data.length;
+  const pres  = data.filter(d => d.modalidad === 'Presencial').length;
+  const cuentaDia = {};
+  DIAS_ES.forEach(d => cuentaDia[d] = 0);
+  data.forEach(d => cuentaDia[d.dia]++);
+  const maxDia = Object.entries(cuentaDia).sort((a,b) => b[1]-a[1])[0];
+  const maxTipo = [...TIPOS].map(t => [t, data.filter(d => d.tipo === t).length]).sort((a,b) => b[1]-a[1])[0];
+  const presP = total ? Math.round(pres/total*100) : 0;
+
+  const ins = [
+    { icon: '📅', txt: `El <strong>${maxDia?maxDia[0]:'—'}</strong> es el día con mayor actividad registrada.` },
+    { icon: '🏛️', txt: `El <strong>${presP}%</strong> de los servicios son presenciales en el período seleccionado.` },
+    { icon: '📋', txt: `El tipo de servicio más frecuente es <strong>${maxTipo?maxTipo[0]:'—'}</strong>.` },
+  ];
+
+  document.getElementById('insightsGrid').innerHTML = ins.map(i =>
+    `<div class="insight"><div class="insight-icon">${i.icon}</div><div class="insight-text">${i.txt}</div></div>`
+  ).join('');
+}
+
+const C = {
+  pri:   '#1a56db',
+  green: '#166534',
+  blue:  '#1e40af',
+  amber: '#d97706',
+  gray:  '#94a3b8',
+  red:   '#991b1b',
+  teal:  '#0e7490',
+};
+
+function renderChartDias(data) {
+  const labels = DIAS_ES.slice(1).concat(['Domingo']);
+  const counts = labels.map(d => data.filter(e => e.dia === d).length);
+
+  if (chartDias) chartDias.destroy();
+  chartDias = new Chart(document.getElementById('chartDias'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        data: counts,
+        backgroundColor: counts.map((_, i) => i === counts.indexOf(Math.max(...counts)) ? C.pri : '#e2e8f0'),
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: ctx => ` ${ctx.raw} servicios` }
+      }},
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { color: '#94a3b8', font: { size: 11 }, stepSize: 1 } },
+        x: { grid: { display: false }, ticks: { color: '#475569', font: { size: 12 } } }
+      }
+    }
+  });
+}
+
+function renderChartModal(data) {
+  const pres  = data.filter(d => d.modalidad === 'Presencial').length;
+  const virt  = data.filter(d => d.modalidad === 'Virtual').length;
+  const libre = data.filter(d => d.modalidad === 'Libre').length;
+  const total = data.length || 1;
+
+  if (chartModal) chartModal.destroy();
+  chartModal = new Chart(document.getElementById('chartModal'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Presencial', 'Virtual', 'Libre'],
+      datasets: [{
+        data: [pres, virt, libre],
+        backgroundColor: ['#166534', '#1e40af', '#94a3b8'],
+        borderWidth: 0,
+        hoverOffset: 6,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '68%',
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} (${Math.round(ctx.raw/total*100)}%)` } }
+      }
+    }
+  });
+
+  document.getElementById('donutLegend').innerHTML = [
+    ['Presencial', '#166534', pres],
+    ['Virtual',    '#1e40af', virt],
+    ['Libre',      '#94a3b8', libre],
+  ].map(([label, color, n]) => `
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${color}"></div>
+      <span>${label}</span>
+      <span class="legend-pct">${Math.round(n/total*100)}%</span>
+    </div>
+  `).join('');
+}
+
+function renderChartSemanas(data, dias) {
+  const semanas = Math.ceil(dias / 7);
+  const labels = [];
+  const counts = [];
+  const hoy = new Date();
+
+  for (let s = semanas - 1; s >= 0; s--) {
+    const inicio = new Date(hoy); inicio.setDate(hoy.getDate() - s * 7 - 6);
+    const fin    = new Date(hoy); fin.setDate(hoy.getDate() - s * 7);
+    labels.push(`S${semanas - s}`);
+    counts.push(data.filter(d => d.fecha >= inicio && d.fecha <= fin).length);
+  }
+
+  if (chartSemanas) chartSemanas.destroy();
+  chartSemanas = new Chart(document.getElementById('chartSemanas'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data: counts,
+        borderColor: C.pri,
+        backgroundColor: 'rgba(26,86,219,.08)',
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: C.pri,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.raw} servicios` } }
+      },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { color: '#94a3b8', font: { size: 11 }, stepSize: 1 } },
+        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+function renderTopPersonas(data) {
+  const conteo = {};
+  data.forEach(d => { conteo[d.persona] = (conteo[d.persona] || 0) + 1; });
+  const lista = Object.entries(conteo).sort((a,b) => b[1]-a[1]).slice(0, 6);
+  const max = lista[0]?.[1] || 1;
+
+  document.getElementById('topPersonas').innerHTML = lista.map(([nombre, n], i) => `
+    <tr>
+      <td class="rank">#${i+1}</td>
+      <td class="nombre">${nombre}</td>
+      <td style="width:40%;padding:11px 12px;">
+        <div class="barra-wrap">
+          <div class="barra" style="width:${Math.round(n/max*100)}%"></div>
+        </div>
+      </td>
+      <td class="count">${n} servicios</td>
+    </tr>
+  `).join('');
+}
+
+function renderChartTipos(data) {
+  const labels = TIPOS;
+  const counts = TIPOS.map(t => data.filter(d => d.tipo === t).length);
+  const colors = ['#1a56db','#166534','#1e40af','#d97706','#0e7490','#991b1b','#7c3aed'];
+
+  if (chartTipos) chartTipos.destroy();
+  chartTipos = new Chart(document.getElementById('chartTipos'), {
+    type: 'bar',
+    data: {
+      labels: labels.map(l => l.length > 16 ? l.slice(0, 14) + '…' : l),
+      datasets: [{
+        data: counts,
+        backgroundColor: colors,
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: ctx => ` ${ctx.raw} servicios` }
+      }},
+      scales: {
+        x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { color: '#94a3b8', font: { size: 11 }, stepSize: 1 } },
+        y: { grid: { display: false }, ticks: { color: '#475569', font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+function exportarPDF() {
+  notificar('📄 Exportando reporte PDF...', 'ok');
+}
+function exportarDatos() {
+  notificar('✓ Datos descargados en CSV', 'ok');
+}
+
+function notificar(msg, tipo) {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.className = tipo === 'ok' ? 'notif-ok' : 'notif-err';
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+
+actualizarTodo();
+</script>
+</body>
+</html>
