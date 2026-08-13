@@ -1,58 +1,55 @@
-import { GeneradorImagen } from "../generarimg/GeneradorImagen.js";
+import {
+    GeneradorImagen,
+    TAMANO_EXPORTACION
+} from "../generarimg/GeneradorImagen.js";
 
 /**
- * Genera el PDF reutilizando exactamente la misma plantilla visual del PNG.
- * De esta manera ambos formatos conservan el mismo diseño, posiciones,
- * tipografías, colores, iconos y panel de programación dominical.
+ * Empaqueta en PDF el mismo PNG creado por GeneradorImagen.
+ * Así ambos botones producen exactamente la misma composición visual.
  */
 export class GeneradorPDF {
     constructor(opciones = {}) {
         this.opciones = {
             logoUrl: opciones.logoUrl || "./img/3.png",
-            bibliaUrl: opciones.bibliaUrl || "./img/biblia-cruz.png",
             nombreArchivo: opciones.nombreArchivo || "Programacion_Semanal_TBO.pdf",
-            semanaNumero: opciones.semanaNumero || 1
+            fechaInicioSemana: opciones.fechaInicioSemana || null
         };
 
-        // El generador de imagen no descarga nada: entrega el PNG como Data URL.
         this.generadorImagen = new GeneradorImagen({
             logoUrl: this.opciones.logoUrl,
-            bibliaUrl: this.opciones.bibliaUrl,
-            semanaNumero: this.opciones.semanaNumero,
+            fechaInicioSemana: this.opciones.fechaInicioSemana,
             descargar: false
         });
     }
 
     async generar(servicios) {
-        if (!window.jspdf?.jsPDF) {
+        if (!globalThis.jspdf?.jsPDF) {
             throw new Error("jsPDF no está cargado. Verifique la etiqueta script de jsPDF.");
         }
 
         const dataUrl = await this.generadorImagen.generar(servicios);
         if (!dataUrl) return null;
 
-        const { jsPDF } = window.jspdf;
-
-        // El lienzo original es 1600 x 900. Usar el mismo formato evita
-        // deformaciones y hace que el PDF sea visualmente idéntico al PNG.
-        const W = 1600;
-        const H = 900;
+        const { jsPDF } = globalThis.jspdf;
+        const { width, height } = TAMANO_EXPORTACION;
         const doc = new jsPDF({
             orientation: "landscape",
             unit: "px",
-            format: [W, H],
+            format: [width, height],
             compress: true,
             hotfixes: ["px_scaling"]
         });
 
         doc.setProperties({
-            title: "Programación semanal - Templo Bíblico El Olivar",
+            title: `Programación semanal - ${this._nombreIglesia()}`,
             subject: "Programación semanal de la iglesia",
             author: this._nombreIglesia(),
             creator: "Sistema de Programación TBO"
         });
 
-        doc.addImage(dataUrl, "PNG", 0, 0, W, H, undefined, "FAST");
+        const pageWidth = doc.internal?.pageSize?.getWidth?.() || width;
+        const pageHeight = doc.internal?.pageSize?.getHeight?.() || height;
+        doc.addImage(dataUrl, "PNG", 0, 0, pageWidth, pageHeight, undefined, "FAST");
         doc.save(this.opciones.nombreArchivo);
 
         return doc;
@@ -60,6 +57,7 @@ export class GeneradorPDF {
 
     _nombreIglesia() {
         try {
+            if (typeof localStorage === "undefined") return "Templo Bíblico El Olivar";
             const ajustes = JSON.parse(localStorage.getItem("ajustes_iglesia") ?? "{}");
             return ajustes.nombreIglesia || "Templo Bíblico El Olivar";
         } catch {

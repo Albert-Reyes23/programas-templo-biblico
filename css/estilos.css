@@ -623,11 +623,20 @@ img {
 }
 
 .fg label {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 7px;
   font-size: 0.8rem;
   color: var(--text-soft);
   font-weight: 700;
+}
+
+.fg-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--text-muted);
 }
 
 .fg input,
