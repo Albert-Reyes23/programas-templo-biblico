@@ -46,6 +46,10 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+body {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
 button, input, select, textarea {
   font: inherit;
 }
@@ -881,8 +885,10 @@ img {
   .fab-settings { display: flex; }
 
   .topbar {
-    padding: 0 16px;
-    height: 70px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 0;
+    height: auto;
+    min-height: 70px;
+    align-items: flex-start;
   }
 
   .content {
