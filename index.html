@@ -113,16 +113,6 @@
       </a>
     </nav>
 
-    <div class="sidebar-footer">
-      <div class="user-row">
-        <div class="avatar">TBO</div>
-        <div>
-          <div class="user-name">Administrador</div>
-          <div class="user-role">Pastor Principal</div>
-        </div>
-      </div>
-    </div>
-
   </aside>
 
   <!-- ══════════════════ MAIN ══════════════════ -->
@@ -135,23 +125,23 @@
        
       </div>
       <div class="topbar-actions">
-        <button class="btn btn-ghost" onclick="generarPDF()">
+        <button class="btn btn-ghost" type="button" onclick="generarPDF()" aria-label="Descargar programación en PDF">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
             <path d="M3 2h7l3 3v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/>
             <path d="M10 2v3h3M5 9h6M5 12h4"/>
           </svg>
-          <span>PDF</span>
+          <span>Descargar PDF</span>
         </button>
-        <button class="btn btn-ghost" onclick="generarImagen()">
+        <button class="btn btn-ghost" type="button" onclick="generarImagen()" aria-label="Descargar programación como imagen">
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
     <rect x="1" y="3" width="14" height="10" rx="1.5"/>
     <circle cx="5.5" cy="7" r="1.5"/>
     <path d="M1 11l4-3 3 3 2-2 5 4"/>
   </svg>
-  <span>Imagen</span>
+  <span>Descargar imagen</span>
 </button>
 
-        <button class="btn btn-primary" onclick="abrirDrawer()">
+        <button class="btn btn-primary" type="button" onclick="abrirDrawer()" aria-label="Crear nuevo servicio">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M8 2v12M2 8h12"/>
           </svg>
@@ -369,7 +359,7 @@
                 <input type="text" id="guitarras" placeholder="Nombres de los guitarristas"></div>
               <div class="fg"><label>Batería / Percusión</label>
                 <input type="text" id="bateria" placeholder="Nombres"></div>
-              <div class="fg"><label>Teclado / Piano</label>
+              <div class="fg"><label>Piano / Piano</label>
                 <input type="text" id="teclado" placeholder="Nombres"></div>
               <div class="fg"><label>Vocalistas / Coro</label>
                 <input type="text" id="vocalistas" placeholder="Nombres de los coristas"></div>

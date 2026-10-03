@@ -621,7 +621,9 @@ export class GeneradorImagen {
             { icono: "grupo", etiqueta: "Actividad regular", valor: this._actividadDominical(servicio), alto: 50 },
             { icono: "estrella", etiqueta: "Participación especial", valor: servicio.especiales, alto: 48 },
             { icono: "simbolos", etiqueta: "Distribución de símbolos", valor: this._simbolosDominicales(servicio), alto: 58 },
-            { icono: "musica", etiqueta: "Música", valor: this._musicaDominical(servicio), alto: 48 }
+            // La música suele contener varios ministerios; dos renglones evitan
+            // que el último dato, como Batería, quede fuera de la exportación.
+            { icono: "musica", etiqueta: "Música", valor: this._musicaDominical(servicio), alto: 64, maxLineas: 2 }
         ];
 
         const informacionAdicional = [
@@ -668,9 +670,11 @@ export class GeneradorImagen {
         ctx.fillText(`${fila.etiqueta}:`, tx, y + 6);
 
         ctx.fillStyle = this.C.ink;
-        ctx.font = '500 14px Arial, sans-serif';
+        const maxLineas = fila.maxLineas || (alto >= 56 ? 2 : 1);
+        const estiloValor = this._ajustarFuenteEnLineas(ctx, fila.valor || "—", maxW, maxLineas);
+        ctx.font = `500 ${estiloValor.tamano}px Arial, sans-serif`;
         const valor = String(fila.valor || "—");
-        const lineas = this._lineas(ctx, valor, maxW, alto >= 56 ? 2 : 1);
+        const lineas = this._lineas(ctx, valor, maxW, maxLineas);
         this._pintarLineas(ctx, lineas, tx, y + 25, 17, "left");
 
         if (!ultima) {
@@ -710,6 +714,18 @@ export class GeneradorImagen {
             servicio.sonido ? `Sonido: ${servicio.sonido}` : ""
         ].filter(Boolean);
         return partes.join(" · ");
+    }
+
+    _ajustarFuenteEnLineas(ctx, texto, anchoMaximo, maxLineas) {
+        // Reduce moderadamente el tamaño antes de truncar: así los datos de
+        // música se conservan completos dentro del espacio disponible.
+        for (let tamano = 14; tamano >= 10; tamano -= 1) {
+            ctx.font = `500 ${tamano}px Arial, sans-serif`;
+            if (this._lineas(ctx, texto, anchoMaximo).length <= maxLineas) {
+                return { tamano };
+            }
+        }
+        return { tamano: 10 };
     }
 
     _dibujarPie(ctx) {

@@ -887,49 +887,54 @@ img {
   .topbar {
     padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 10px;
     height: auto;
-    min-height: 112px;
-    align-items: center;
-    gap: 8px;
+    min-height: 0;
+    align-items: stretch;
+    align-content: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
   }
 
   .topbar-left {
-    flex: 1 1 auto;
+    flex: 1 0 100%;
     min-width: 0;
     display: flex;
     align-items: center;
   }
 
   .topbar-left h1 {
-    max-width: 200px;
+    max-width: none;
     margin: 0;
-    line-height: 0.9;
-    font-size: clamp(2.2rem, 9vw, 3.4rem);
+    line-height: 1;
+    font-size: clamp(2rem, 8vw, 2.7rem);
     letter-spacing: -0.06em;
   }
 
   .topbar-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(76px, 92px));
+    align-items: stretch;
+    width: min(100%, 292px);
     gap: 8px;
-    flex-wrap: nowrap;
-    flex-shrink: 0;
     margin-left: auto;
   }
 
   .topbar-actions .btn {
-    width: 42px;
-    min-width: 42px;
-    height: 42px;
-    padding: 0;
+    width: 100%;
+    min-width: 0;
+    height: 62px;
+    padding: 6px 4px;
     border-radius: 14px;
-    flex-shrink: 0;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.69rem;
+    line-height: 1.05;
+    text-align: center;
   }
 
   .topbar-actions .btn-primary {
-    width: 52px;
-    min-width: 52px;
-    height: 52px;
+    width: 100%;
+    min-width: 0;
+    height: 62px;
     border-radius: 16px;
   }
 
@@ -941,6 +946,11 @@ img {
   .topbar-actions .btn svg {
     width: 18px;
     height: 18px;
+  }
+
+  .topbar-actions .btn span {
+    display: block;
+    max-width: 100%;
   }
 
   .content {
