@@ -143,7 +143,8 @@ export class ControladorProgramacion {
 
     async generarImagen() {
         try {
-            await this.generadorImagen.generar(this.gestor.obtenerTodos());
+            const imagen = await this.generadorImagen.generar(this.gestor.obtenerTodos());
+            if (!imagen) return;
             mostrarNotif("✅ Imagen generada correctamente", "ok");
         } catch (error) {
             console.error("Error al generar la imagen:", error);

@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#eef2f7">
 <title>Ajustes — Templo Bíblico El Olivar</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
@@ -302,13 +303,14 @@ gestor.aplicar();
 
 // Función para cambiar tema
 window.setTheme = function(theme) {
-    if (theme === 'dark') {
-        document.body.classList.add('dark-mode');
-        localStorage.setItem('theme', 'dark');
-    } else {
-        document.body.classList.remove('dark-mode');
-        localStorage.setItem('theme', 'light');
-    }
+    const esOscuro = theme === 'dark';
+    document.body.classList.toggle('dark-mode', esOscuro);
+    document.documentElement.classList.toggle('dark-mode', esOscuro);
+    localStorage.setItem('theme', esOscuro ? 'dark' : 'light');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+        'content',
+        esOscuro ? '#0d1420' : '#eef2f7'
+    );
     
     // Actualizar botones activos
     const btnClaro = document.getElementById('btnModoClaro');

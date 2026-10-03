@@ -9,6 +9,9 @@
   --pri: #113a80;
   --pri-strong: #092a5c;
   --pri-soft: #eaf1ff;
+  --pri-light: #eaf1ff;
+  --pri-border: #aac8ff;
+  --pri-text: #113a80;
   --pri-accent: #3a8dff;
   --success: #1f8a5d;
   --success-soft: #ebfff4;
@@ -44,10 +47,6 @@ html, body {
   color: var(--text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-body {
-  padding-top: env(safe-area-inset-top, 0px);
 }
 
 button, input, select, textarea {
@@ -1013,7 +1012,9 @@ img {
   }
 }
 
+html.dark-mode,
 body.dark-mode {
+  color-scheme: dark;
   --surface: #141d2d;
   --surface-2: #1b2538;
   --surface-3: #172845;
@@ -1027,11 +1028,16 @@ body.dark-mode {
   --success-soft: rgba(41, 154, 103, 0.16);
   --warning-soft: rgba(220, 163, 81, 0.14);
   --danger-soft: rgba(222, 91, 91, 0.12);
+  --pri-light: rgba(58, 141, 255, 0.22);
+  --pri-border: #5d9dff;
+  --pri-text: #edf3ff;
 }
 
+html.dark-mode,
 body.dark-mode,
 body.dark-mode .main,
 body.dark-mode .shell {
+  min-height: 100dvh;
   background: var(--page);
 }
 
@@ -1064,6 +1070,18 @@ body.dark-mode .accordion-btn {
   background: rgba(27, 37, 56, 0.9);
   color: var(--text);
   border-color: var(--border);
+}
+
+body.dark-mode .theme-toggle-btn {
+  background: rgba(27, 37, 56, 0.9);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+body.dark-mode .theme-toggle-btn.active {
+  background: var(--pri-light);
+  border-color: var(--pri-border);
+  color: var(--pri-text);
 }
 
 body.dark-mode .nav-item.active {

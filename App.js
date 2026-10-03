@@ -9,11 +9,13 @@ gestorAjustes.aplicar();
 // Función para aplicar el tema guardado
 function aplicarTemaGuardado() {
     const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-        document.body.classList.add('dark-mode');
-    } else {
-        document.body.classList.remove('dark-mode');
-    }
+    const esOscuro = savedTheme === 'dark';
+    document.body.classList.toggle('dark-mode', esOscuro);
+    document.documentElement.classList.toggle('dark-mode', esOscuro);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+        'content',
+        esOscuro ? '#0d1420' : '#eef2f7'
+    );
 }
 
 // Aplicar tema al cargar
