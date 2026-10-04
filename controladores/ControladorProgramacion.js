@@ -45,7 +45,7 @@ export class ControladorProgramacion {
             return;
         }
 
-        if (!datos.tipoServicio) {
+        if (datos.modalidad !== "Libre" && !datos.tipoServicio) {
             mostrarNotif("❌ Debe seleccionar un tipo de servicio", "err");
             return;
         }

@@ -612,6 +612,7 @@ img {
 .drawer-body {
   flex: 1;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 22px 24px;
 }
 
@@ -712,6 +713,10 @@ img {
   background: var(--pri-soft);
   border-color: rgba(17, 58, 128, 0.1);
   color: var(--pri-strong);
+}
+
+.drawer.is-free-day .service-only {
+  display: none !important;
 }
 
 .sec-div {
@@ -992,6 +997,24 @@ img {
 
   .drawer {
     width: 100%;
+    height: 100dvh;
+    bottom: auto;
+  }
+
+  .drawer-foot {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .drawer-close,
+  .chip,
+  .btn {
+    min-height: 44px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
   }
 
   .btn span {

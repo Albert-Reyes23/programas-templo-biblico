@@ -50,6 +50,23 @@ export function seleccionarChip(elemento, campoId) {
     if (campo) {
         campo.value = elemento.dataset.val;
     }
+
+    if (campoId === "modalidad") {
+        actualizarEstadoDiaLibre(elemento.dataset.val === "Libre");
+    }
+}
+
+export function actualizarEstadoDiaLibre(esDiaLibre) {
+    const drawer = document.getElementById("drawer");
+    if (!drawer) return;
+
+    drawer.classList.toggle("is-free-day", esDiaLibre);
+
+    drawer.querySelectorAll(".service-only input, .service-only select, .service-only textarea, .service-only button")
+        .forEach(campo => {
+            campo.disabled = esDiaLibre;
+            if (esDiaLibre && "value" in campo) campo.value = "";
+        });
 }
 
 export function limpiarChips() {

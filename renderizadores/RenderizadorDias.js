@@ -125,7 +125,7 @@ export class RenderizadorDias {
                     <div class="day-card-body">
                         <div style="margin-bottom:8px;">
                             <span class="badge ${badgeClase}">${servicio.modalidad || "Presencial"}</span>
-                            <span class="service-type">${this.escapeHtml(servicio.tipoServicio)}</span>
+                            ${servicio.modalidad === "Libre" ? "" : `<span class="service-type">${this.escapeHtml(servicio.tipoServicio)}</span>`}
                         </div>
                         ${this.crearFila("fas fa-clock", "Hora", this.hora12(servicio.hora))}
                         ${this.crearFila("fas fa-map-marker-alt", "Lugar", servicio.lugar)}

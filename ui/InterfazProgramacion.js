@@ -1,6 +1,11 @@
+import { actualizarEstadoDiaLibre } from "./UtilidadesInterfaz.js";
+
 export class InterfazProgramacion {
 
     leerFormulario() {
+
+        const modalidad = document.getElementById("modalidad")?.value ?? "";
+        const esDiaLibre = modalidad === "Libre";
 
         return {
 
@@ -9,15 +14,9 @@ export class InterfazProgramacion {
                     "dia"
                 )?.value ?? "",
 
-            tipoServicio:
-                document.getElementById(
-                    "tipoServicio"
-                )?.value ?? "",
+            tipoServicio: esDiaLibre ? "Día libre" : document.getElementById("tipoServicio")?.value ?? "",
 
-            modalidad:
-                document.getElementById(
-                    "modalidad"
-                )?.value ?? "",
+            modalidad,
 
             hora:
                 document.getElementById(
@@ -133,6 +132,8 @@ export class InterfazProgramacion {
                 }
             });
 
+        actualizarEstadoDiaLibre(servicio.modalidad === "Libre");
+
         // Mostrar/ocultar sección Dominical
         const extra =
             document.getElementById(
@@ -214,6 +215,8 @@ export class InterfazProgramacion {
             );
 
         if (extra) extra.style.display = "none";
+
+        actualizarEstadoDiaLibre(false);
 
         // Ocultar eliminar
         const btnEliminar =
