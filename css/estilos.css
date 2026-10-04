@@ -439,6 +439,16 @@ img {
   font-weight: 700;
   background: var(--pri-soft);
   cursor: pointer;
+  border: 1px solid var(--pri-border);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.edit-link:hover,
+.edit-link:focus-visible {
+  background: var(--pri);
+  color: #fff;
+  transform: translateY(-1px);
+  outline: none;
 }
 
 .day-card-body {
@@ -473,6 +483,13 @@ img {
   background: #f1f4f8;
   color: var(--text-soft);
   border: 1px solid rgba(83, 103, 126, 0.15);
+}
+
+.service-type {
+  margin-left: 6px;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .info-row {
@@ -1024,6 +1041,8 @@ body.dark-mode {
   --text: #edf3ff;
   --text-soft: #d7e1f2;
   --text-muted: #a1b2cb;
+  /* Mantiene las acciones azules legibles sobre fondos azul marino. */
+  --pri-strong: #b9d1ff;
   --pri-soft: rgba(79, 129, 255, 0.12);
   --success-soft: rgba(41, 154, 103, 0.16);
   --warning-soft: rgba(220, 163, 81, 0.14);
@@ -1086,6 +1105,12 @@ body.dark-mode .theme-toggle-btn.active {
 
 body.dark-mode .nav-item.active {
   background: rgba(79, 129, 255, 0.12);
+}
+
+body.dark-mode .badge-libre {
+  background: #27364c;
+  color: #d7e1f2;
+  border-color: #405574;
 }
 
 body.dark-mode .logo-text,
