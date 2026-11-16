@@ -693,6 +693,23 @@ img {
   resize: vertical;
 }
 
+.santa-cena-callout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(17, 58, 128, 0.18);
+  border-radius: 12px;
+  background: var(--pri-soft);
+  color: var(--pri-strong);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.santa-cena-callout i {
+  font-size: 1rem;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

@@ -6,15 +6,18 @@ export class InterfazProgramacion {
 
         const modalidad = document.getElementById("modalidad")?.value ?? "";
         const esDiaLibre = modalidad === "Libre";
+        const dia = document.getElementById("dia")?.value ?? "";
+        const esDomingo = dia === "Domingo";
 
         return {
 
-            dia:
-                document.getElementById(
-                    "dia"
-                )?.value ?? "",
+            dia,
 
-            tipoServicio: esDiaLibre ? "Día libre" : document.getElementById("tipoServicio")?.value ?? "",
+            tipoServicio: esDiaLibre
+                ? "Día libre"
+                : esDomingo
+                    ? "Culto de Santa Cena"
+                    : document.getElementById("tipoServicio")?.value ?? "",
 
             modalidad,
 
@@ -38,61 +41,57 @@ export class InterfazProgramacion {
                     "predica"
                 )?.value ?? "",
 
-            actividad:
-                document.getElementById(
-                    "actividad"
-                )?.value ?? "",
+            actividad: esDomingo
+                ? ""
+                : document.getElementById("actividad")?.value ?? "",
 
-            especiales:
-                document.getElementById(
-                    "especiales"
-                )?.value ?? "",
+            especiales: esDomingo
+                ? ""
+                : document.getElementById("especiales")?.value ?? "",
 
-            notas:
-                document.getElementById(
-                    "notas"
-                )?.value ?? "",
-
-            guitarras:
-                document.getElementById(
-                    "guitarras"
-                )?.value ?? "",
-
-            bateria:
-                document.getElementById(
-                    "bateria"
-                )?.value ?? "",
-
-            teclado:
-                document.getElementById(
-                    "teclado"
-                )?.value ?? "",
-
-            vocalistas:
-                document.getElementById(
-                    "vocalistas"
-                )?.value ?? "",
-
-            sonido:
-                document.getElementById(
-                    "sonido"
-                )?.value ?? "",
-
-            pan:
-                document.getElementById(
-                    "pan"
-                )?.value ?? "",
-
-            vino:
-                document.getElementById(
-                    "vino"
-                )?.value ?? "",
-
-            oraSimbolo:
-                document.getElementById(
-                    "oraSimbolo"
-                )?.value ?? ""
+            notas: esDomingo
+                ? ""
+                : document.getElementById("notas")?.value ?? ""
         };
+    }
+
+    actualizarFormularioDomingo() {
+
+        const esDomingo =
+            document.getElementById("dia")?.value === "Domingo";
+
+        const tipoServicio = document.getElementById("tipoServicio");
+        const tipoServicioField = document.getElementById("tipoServicioField");
+        const domingoTipoFijo = document.getElementById("domingoTipoFijo");
+        const modalidad = document.getElementById("modalidad");
+        const chipDiaLibre = document.getElementById("modalidadLibre");
+
+        if (tipoServicio) {
+            tipoServicio.disabled = esDomingo;
+            if (esDomingo) tipoServicio.value = "Culto de Santa Cena";
+        }
+
+        if (tipoServicioField) tipoServicioField.hidden = esDomingo;
+        if (domingoTipoFijo) domingoTipoFijo.hidden = !esDomingo;
+
+        ["actividadField", "especialesField", "notasSection"]
+            .forEach(id => {
+                const campo = document.getElementById(id);
+                if (campo) campo.hidden = esDomingo;
+            });
+
+        if (chipDiaLibre) chipDiaLibre.hidden = esDomingo;
+
+        if (esDomingo && modalidad && (!modalidad.value || modalidad.value === "Libre")) {
+            modalidad.value = "Presencial";
+            document.querySelectorAll(".chip").forEach(chip => {
+                chip.classList.toggle("active", chip.dataset.val === "Presencial");
+            });
+        }
+
+        actualizarEstadoDiaLibre(modalidad?.value === "Libre");
+
+        if (tipoServicio) tipoServicio.disabled = esDomingo;
     }
 
     llenarFormulario(servicio) {
@@ -100,10 +99,7 @@ export class InterfazProgramacion {
         const campos = [
             "dia", "tipoServicio", "modalidad",
             "hora", "lugar", "dirige", "predica",
-            "actividad", "especiales", "notas",
-            "guitarras", "bateria", "teclado",
-            "vocalistas", "sonido",
-            "pan", "vino", "oraSimbolo"
+            "actividad", "especiales", "notas"
         ];
 
         campos.forEach(campo => {
@@ -134,19 +130,7 @@ export class InterfazProgramacion {
 
         actualizarEstadoDiaLibre(servicio.modalidad === "Libre");
 
-        // Mostrar/ocultar sección Dominical
-        const extra =
-            document.getElementById(
-                "domingoExtra"
-            );
-
-        if (extra) {
-            extra.style.display =
-                servicio.tipoServicio ===
-                "Servicio Dominical"
-                    ? "block"
-                    : "none";
-        }
+        this.actualizarFormularioDomingo();
 
         // Mostrar botón eliminar
         const btnEliminar =
@@ -181,10 +165,7 @@ export class InterfazProgramacion {
         const campos = [
             "dia", "tipoServicio", "hora",
             "lugar", "dirige", "predica",
-            "actividad", "especiales", "notas",
-            "guitarras", "bateria", "teclado",
-            "vocalistas", "sonido",
-            "pan", "vino", "oraSimbolo"
+            "actividad", "especiales", "notas"
         ];
 
         campos.forEach(campo => {
@@ -208,15 +189,8 @@ export class InterfazProgramacion {
                 c.classList.remove("active")
             );
 
-        // Ocultar sección dominical
-        const extra =
-            document.getElementById(
-                "domingoExtra"
-            );
-
-        if (extra) extra.style.display = "none";
-
         actualizarEstadoDiaLibre(false);
+        this.actualizarFormularioDomingo();
 
         // Ocultar eliminar
         const btnEliminar =

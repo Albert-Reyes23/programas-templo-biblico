@@ -187,7 +187,7 @@ export class GeneradorImagen {
         ctx.fillText("ICONOGRAFÍA", x + w / 2, y + 21);
 
         const items = [
-            ["Servicio Dominical", this.C.navy],
+            ["Culto de Santa Cena", this.C.navy],
             ["Culto de Damas", this.C.magenta],
             ["Reunión de Caballeros", this.C.green],
             ["Culto de Oración", this.C.orange],
@@ -396,9 +396,7 @@ export class GeneradorImagen {
             .join(" · ");
 
         [
-            "hora", "tipoServicio", "modalidad", "dirige", "predica", "actividad", "especiales", "notas",
-            "guitarras", "bateria", "teclado", "vocalistas", "sonido",
-            "pan", "vino", "oraSimbolo", "lugar"
+            "hora", "tipoServicio", "modalidad", "dirige", "predica", "lugar"
         ].forEach(campo => {
             primero[campo] = unir(campo);
         });
@@ -482,7 +480,7 @@ export class GeneradorImagen {
             ? `${servicio.dia.toUpperCase()} ${fecha.getDate()} DE ${this.MESES[fecha.getMonth()].toUpperCase()}`
             : String(servicio.dia || "ACTIVIDAD").toUpperCase();
         const horaTexto = servicio.hora ? this.hora12(servicio.hora) : "HORA POR CONFIRMAR";
-        const cabecera = `${fechaTexto}  |  ${horaTexto}`;
+        const cabecera = `${fechaTexto}  |  Hora: ${horaTexto}`;
 
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -592,7 +590,7 @@ export class GeneradorImagen {
         grad.addColorStop(1, this.C.navy);
         this._caja(ctx, header.x, header.y, header.w, header.h, 11, grad, null, 0);
 
-        this._dibujarIconoCategoria(ctx, "Servicio Dominical", header.x + 44, header.y + 55, 51, this.C.white);
+        this._dibujarIconoCategoria(ctx, "Culto de Santa Cena", header.x + 44, header.y + 55, 51, this.C.white);
 
         const domingo = rango.domingo;
         const titleX = header.x + 82;
@@ -604,11 +602,13 @@ export class GeneradorImagen {
         this._fuenteAjustada(ctx, fecha, 24, 17, titleW, '900', 'Arial, sans-serif');
         ctx.fillText(fecha, titleX, header.y + 14);
 
-        const titulo = servicio?.tipoServicio || "Servicio Dominical";
+        const titulo = "Culto de Santa Cena";
         this._fuenteAjustada(ctx, titulo, 21, 15, titleW, '700', 'Arial, sans-serif');
         ctx.fillText(this._elipsis(ctx, titulo, titleW), titleX, header.y + 48);
 
-        const hora = servicio?.hora ? this.hora12(servicio.hora) : "Horario por confirmar";
+        const hora = servicio?.hora
+            ? `Hora: ${this.hora12(servicio.hora)}`
+            : "Hora: por confirmar";
         ctx.font = '700 19px Arial, sans-serif';
         ctx.fillText(hora, titleX, header.y + 76);
 
@@ -620,22 +620,8 @@ export class GeneradorImagen {
         const filas = [
             { icono: "persona", etiqueta: "Dirección", valor: servicio.dirige, alto: 44 },
             { icono: "microfono", etiqueta: "Predicación", valor: servicio.predica, alto: 44 },
-            { icono: "grupo", etiqueta: "Actividad regular", valor: this._actividadDominical(servicio), alto: 50 },
-            { icono: "estrella", etiqueta: "Participación especial", valor: servicio.especiales, alto: 48 },
-            { icono: "simbolos", etiqueta: "Distribución de símbolos", valor: this._simbolosDominicales(servicio), alto: 58 },
-            // La música suele contener varios ministerios; dos renglones evitan
-            // que el último dato, como Batería, quede fuera de la exportación.
-            { icono: "musica", etiqueta: "Música", valor: this._musicaDominical(servicio), alto: 64, maxLineas: 2 }
+            { icono: "pin", etiqueta: "Lugar", valor: servicio.lugar, alto: 44 }
         ];
-
-        const informacionAdicional = [
-            servicio.lugar ? `Lugar: ${servicio.lugar}` : "",
-            servicio.modalidad ? `Modalidad: ${servicio.modalidad}` : "",
-            servicio.notas ? `Notas: ${servicio.notas}` : ""
-        ].filter(Boolean).join(" · ");
-        if (informacionAdicional) {
-            filas.push({ icono: "pin", etiqueta: "Información", valor: informacionAdicional, alto: 58 });
-        }
 
         let y = header.y + header.h + 10;
         filas.forEach((fila, indice) => {
@@ -652,7 +638,7 @@ export class GeneradorImagen {
         ctx.textBaseline = "middle";
         ctx.fillStyle = this.C.navy;
         ctx.font = '800 19px Arial, sans-serif';
-        ctx.fillText("Sin programación dominical", cx, cy + 17);
+        ctx.fillText("Sin programación de Santa Cena", cx, cy + 17);
         ctx.fillStyle = this.C.muted;
         ctx.font = '500 15px Arial, sans-serif';
         ctx.fillText("Agregue el servicio desde la página principal.", cx, cy + 46);
@@ -687,35 +673,6 @@ export class GeneradorImagen {
             ctx.lineTo(x + w, y + alto - 2);
             ctx.stroke();
         }
-    }
-
-    _actividadDominical(servicio) {
-        if (!servicio) return "";
-        if (servicio.actividad) return servicio.actividad;
-        if ([servicio.vocalistas, servicio.guitarras, servicio.bateria, servicio.teclado].some(Boolean)) {
-            return "Grupo de alabanzas";
-        }
-        return servicio.tipoServicio || "";
-    }
-
-    _simbolosDominicales(servicio) {
-        const partes = [
-            servicio.pan ? `Pan: ${servicio.pan}` : "",
-            servicio.vino ? `Vino: ${servicio.vino}` : "",
-            servicio.oraSimbolo ? `Oración: ${servicio.oraSimbolo}` : ""
-        ].filter(Boolean);
-        return partes.join(" · ");
-    }
-
-    _musicaDominical(servicio) {
-        const partes = [
-            servicio.vocalistas ? `Voces: ${servicio.vocalistas}` : "",
-            servicio.guitarras ? `Guitarras: ${servicio.guitarras}` : "",
-            servicio.bateria ? `Batería: ${servicio.bateria}` : "",
-            servicio.teclado ? `Teclado: ${servicio.teclado}` : "",
-            servicio.sonido ? `Sonido: ${servicio.sonido}` : ""
-        ].filter(Boolean);
-        return partes.join(" · ");
     }
 
     _ajustarFuenteEnLineas(ctx, texto, anchoMaximo, maxLineas) {
@@ -766,7 +723,7 @@ export class GeneradorImagen {
 
     _dibujarIconoCategoria(ctx, tipo, cx, cy, size, color) {
         const normal = this._normalizar(tipo);
-        if (normal.includes("dominical")) {
+        if (normal.includes("dominical") || normal.includes("santa cena")) {
             this._dibujarCruz(ctx, cx, cy, size, color);
         } else if (normal.includes("biblico") || normal.includes("biblia")) {
             this._dibujarLibro(ctx, cx, cy, size, color);

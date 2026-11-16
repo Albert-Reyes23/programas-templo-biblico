@@ -3,9 +3,17 @@ export class Servicio {
     constructor(datos = {}) {
 
         this.dia = datos.dia ?? "";
+        const esDomingo = this.dia === "Domingo";
 
-        this.tipoServicio = datos.tipoServicio ?? "";
-        this.modalidad = datos.modalidad ?? "";
+        this.modalidad = esDomingo && datos.modalidad === "Libre"
+            ? "Presencial"
+            : datos.modalidad ?? "";
+
+        this.tipoServicio = this.modalidad === "Libre"
+            ? "Día libre"
+            : esDomingo
+                ? "Culto de Santa Cena"
+                : datos.tipoServicio ?? "";
 
         this.hora = datos.hora ?? "";
         this.lugar = datos.lugar ?? "";
@@ -13,24 +21,15 @@ export class Servicio {
         this.dirige = datos.dirige ?? "";
         this.predica = datos.predica ?? "";
 
-        this.actividad = datos.actividad ?? "";
-        this.especiales = datos.especiales ?? "";
-        this.notas = datos.notas ?? "";
+        this.actividad = esDomingo ? "" : datos.actividad ?? "";
+        this.especiales = esDomingo ? "" : datos.especiales ?? "";
+        this.notas = esDomingo ? "" : datos.notas ?? "";
 
-        this.guitarras = datos.guitarras ?? "";
-        this.bateria = datos.bateria ?? "";
-        this.teclado = datos.teclado ?? "";
-        this.vocalistas = datos.vocalistas ?? "";
-        this.sonido = datos.sonido ?? "";
-
-        this.pan = datos.pan ?? "";
-        this.vino = datos.vino ?? "";
-        this.oraSimbolo = datos.oraSimbolo ?? "";
     }
 
     esDominical() {
 
-        return this.tipoServicio === "Servicio Dominical";
+        return this.dia === "Domingo";
     }
 
     esLibre() {

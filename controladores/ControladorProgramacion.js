@@ -25,13 +25,10 @@ export class ControladorProgramacion {
     inicializar() {
         this.renderizar();
 
-        const tipoServicio = document.getElementById("tipoServicio");
-        if (tipoServicio) {
-            tipoServicio.addEventListener("change", () => {
-                const contenedor = document.getElementById("domingoExtra");
-                if (contenedor) {
-                    contenedor.style.display = tipoServicio.value === "Servicio Dominical" ? "block" : "none";
-                }
+        const dia = document.getElementById("dia");
+        if (dia) {
+            dia.addEventListener("change", () => {
+                this.interfaz.actualizarFormularioDomingo();
             });
         }
     }

@@ -79,40 +79,10 @@ export class RenderizadorDias {
                         ? "badge-libre"
                         : "badge-presencial";
 
-                let informacionExtra = "";
-
-                if (servicio.tipoServicio === "Servicio Dominical") {
-                    const alabanza = [
-                        servicio.guitarras && `Guitarras: ${this.escapeHtml(servicio.guitarras)}`,
-                        servicio.bateria && `Batería: ${this.escapeHtml(servicio.bateria)}`,
-                        servicio.teclado && `Teclado: ${this.escapeHtml(servicio.teclado)}`,
-                        servicio.vocalistas && `Vocalistas: ${this.escapeHtml(servicio.vocalistas)}`,
-                        servicio.sonido && `Sonido: ${this.escapeHtml(servicio.sonido)}`
-                    ].filter(Boolean);
-
-                    const simbolos = [
-                        servicio.pan && `Pan: ${this.escapeHtml(servicio.pan)}`,
-                        servicio.vino && `Vino: ${this.escapeHtml(servicio.vino)}`,
-                        servicio.oraSimbolo && `Ora: ${this.escapeHtml(servicio.oraSimbolo)}`
-                    ].filter(Boolean);
-
-                    if (alabanza.length || simbolos.length) {
-                        informacionExtra = `<div class="card-special">`;
-                        if (alabanza.length) {
-                            informacionExtra += `<div class="card-special-title">🎵 Alabanza</div>`;
-                            alabanza.forEach(item => {
-                                informacionExtra += `<div class="info-row" style="font-size:.82rem;margin-bottom:4px;"><span>${item}</span></div>`;
-                            });
-                        }
-                        if (simbolos.length) {
-                            informacionExtra += `<div class="card-special-title" style="margin-top:8px;">🕊️ Símbolos</div>`;
-                            simbolos.forEach(item => {
-                                informacionExtra += `<div class="info-row" style="font-size:.82rem;margin-bottom:4px;"><span>${item}</span></div>`;
-                            });
-                        }
-                        informacionExtra += `</div>`;
-                    }
-                }
+                const esDomingo = servicio.dia === "Domingo";
+                const tipoServicio = esDomingo
+                    ? "Culto de Santa Cena"
+                    : servicio.tipoServicio;
 
                 card.innerHTML = `
                     <div class="day-card-head">
@@ -125,16 +95,15 @@ export class RenderizadorDias {
                     <div class="day-card-body">
                         <div style="margin-bottom:8px;">
                             <span class="badge ${badgeClase}">${servicio.modalidad || "Presencial"}</span>
-                            ${servicio.modalidad === "Libre" ? "" : `<span class="service-type">${this.escapeHtml(servicio.tipoServicio)}</span>`}
+                            ${servicio.modalidad === "Libre" ? "" : `<span class="service-type">${this.escapeHtml(tipoServicio)}</span>`}
                         </div>
                         ${this.crearFila("fas fa-clock", "Hora", this.hora12(servicio.hora))}
                         ${this.crearFila("fas fa-map-marker-alt", "Lugar", servicio.lugar)}
                         ${this.crearFila("fas fa-user-tie", "Dirige", servicio.dirige)}
                         ${this.crearFila("fas fa-microphone", "Predica", servicio.predica)}
-                        ${this.crearFila("fas fa-star", "Actividad", servicio.actividad)}
-                        ${this.crearFila("fas fa-music", "Especial", servicio.especiales)}
-                        ${this.crearFila("fas fa-sticky-note", "Notas", servicio.notas)}
-                        ${informacionExtra}
+                        ${esDomingo ? "" : this.crearFila("fas fa-star", "Actividad", servicio.actividad)}
+                        ${esDomingo ? "" : this.crearFila("fas fa-music", "Especial", servicio.especiales)}
+                        ${esDomingo ? "" : this.crearFila("fas fa-sticky-note", "Notas", servicio.notas)}
                     </div>
                 `;
             } else {

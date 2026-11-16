@@ -203,7 +203,8 @@ function renderizarProgramacionMensual() {
         const [, , dia] = actividad.fecha.split('-');
         const fecha = new Date(`${actividad.fecha}T12:00:00`);
         const diaSemana = fecha.toLocaleDateString('es-DO', { weekday: 'short' }).replace('.', '');
-        const meta = [actividad.hora, actividad.tipo, actividad.responsable].filter(Boolean).join(' · ');
+        const hora = actividad.hora ? `Hora: ${actividad.hora}` : '';
+        const meta = [hora, actividad.tipo, actividad.responsable].filter(Boolean).join(' · ');
         return `<button type="button" class="agenda-item" onclick="editarActividadMensual('${actividad.id}')"><span class="agenda-date"><b>${Number(dia)}</b>${diaSemana}</span><span><span class="agenda-title">${escaparHTML(actividad.titulo)}</span><span class="agenda-meta">${escaparHTML(meta || 'Sin detalles adicionales')}</span></span><i class="fas fa-pen agenda-edit"></i></button>`;
     }).join('') : '<div class="agenda-empty"><i class="fas fa-calendar-plus"></i><br><br>Aún no hay actividades para este mes.</div>';
 }

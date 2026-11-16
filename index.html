@@ -219,7 +219,7 @@
         <div class="filters">
           <select id="filterTipo" class="filter-select">
             <option value="">Todos los tipos</option>
-            <option>Servicio Dominical</option>
+            <option>Culto de Santa Cena</option>
             <option>Culto de Damas</option>
             <option>Reunión de Caballeros</option>
             <option>Culto de Oración</option>
@@ -317,7 +317,7 @@
         <div class="chips">
           <div class="chip presencial" data-val="Presencial" onclick="seleccionarChip(this,'modalidad')">Presencial</div>
           <div class="chip virtual" data-val="Virtual" onclick="seleccionarChip(this,'modalidad')">Virtual</div>
-          <div class="chip libre" data-val="Libre" onclick="seleccionarChip(this,'modalidad')">Día Libre</div>
+          <div class="chip libre" id="modalidadLibre" data-val="Libre" onclick="seleccionarChip(this,'modalidad')">Día Libre</div>
         </div>
         <input type="hidden" id="modalidad">
       </div>
@@ -327,14 +327,14 @@
     <div class="form-section service-only">
       <div class="form-section-title">Detalles del servicio</div>
 
-      <div class="fg">
+      <div class="fg" id="tipoServicioField">
         <label>
           <svg class="fg-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 1l1.5 4.5H13l-3.75 2.75 1.5 4.5L7 10l-3.75 2.75 1.5-4.5L1 5.5h4.5z"/></svg>
           Tipo de servicio
         </label>
         <select id="tipoServicio">
           <option value="">— Seleccione —</option>
-          <option value="Servicio Dominical">Servicio Dominical</option>
+          <option value="Culto de Santa Cena" hidden>Culto de Santa Cena</option>
           <option value="Culto de Damas">Culto de Damas</option>
           <option value="Reunión de Caballeros">Reunión de Caballeros</option>
           <option value="Culto de Oración">Culto de Oración</option>
@@ -343,6 +343,14 @@
           <option value="Reunión de Células">Reunión de Células</option>
           <option value="Otro">Otro</option>
         </select>
+      </div>
+
+      <div class="fg" id="domingoTipoFijo" hidden>
+        <label>Tipo de servicio</label>
+        <div class="santa-cena-callout">
+          <i class="fas fa-bread-slice" aria-hidden="true"></i>
+          Culto de Santa Cena
+        </div>
       </div>
 
       <div class="fg">
@@ -361,7 +369,7 @@
         <input type="text" id="predica" placeholder="Nombre del predicador">
       </div>
 
-      <div class="fg">
+      <div class="fg" id="actividadField">
         <label>
           <svg class="fg-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 4h12v7a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4z"/><path d="M1 4l6-3 6 3"/></svg>
           Actividad / Tema
@@ -369,7 +377,7 @@
         <input type="text" id="actividad" placeholder="Tema de la reunión o actividad especial">
       </div>
 
-      <div class="fg">
+      <div class="fg" id="especialesField">
         <label>
           <svg class="fg-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 11V5l5-4 5 4v6"/><path d="M5 14V9h4v5"/></svg>
           Especiales / Coro
@@ -378,51 +386,8 @@
       </div>
     </div>
 
-    <!-- Sección exclusiva Servicio Dominical -->
-    <div id="domingoExtra" class="service-only" style="display:none;">
-      <div class="form-section">
-        <div class="form-section-title">Servicio Dominical</div>
-
-        <div class="sec-div">
-          <button class="accordion-btn" id="btn-alabanza" onclick="toggleAcordeon('alabanza')" type="button">
-            <span>🎵 Grupo de Alabanza / Instrumentos</span>
-            <i class="fas fa-chevron-down arrow"></i>
-          </button>
-          <div class="accordion-content" id="acc-alabanza">
-            <div class="acc-inner">
-              <div class="fg"><label>Guitarras</label>
-                <input type="text" id="guitarras" placeholder="Nombres de los guitarristas"></div>
-              <div class="fg"><label>Batería / Percusión</label>
-                <input type="text" id="bateria" placeholder="Nombres"></div>
-              <div class="fg"><label>Piano / Piano</label>
-                <input type="text" id="teclado" placeholder="Nombres"></div>
-              <div class="fg"><label>Vocalistas / Coro</label>
-                <input type="text" id="vocalistas" placeholder="Nombres de los coristas"></div>
-              <div class="fg"><label>Audio / Sonido</label>
-                <input type="text" id="sonido" placeholder="Responsable del sonido"></div>
-            </div>
-          </div>
-
-          <button class="accordion-btn" id="btn-simbolos" onclick="toggleAcordeon('simbolos')" type="button" style="margin-top:6px;">
-            <span>🍞 Pan y Vino</span>
-            <i class="fas fa-chevron-down arrow"></i>
-          </button>
-          <div class="accordion-content" id="acc-simbolos">
-            <div class="acc-inner">
-              <div class="fg"><label>Reparten el Pan</label>
-                <input type="text" id="pan" placeholder="Hermanos encargados del pan"></div>
-              <div class="fg"><label>Reparten el Vino</label>
-                <input type="text" id="vino" placeholder="Hermanos encargados del vino"></div>
-              <div class="fg"><label>Ora por los Símbolos</label>
-                <input type="text" id="oraSimbolo" placeholder="Nombre del hermano que ora"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Notas -->
-    <div class="form-section service-only">
+    <div class="form-section service-only" id="notasSection">
       <div class="form-section-title">Notas adicionales</div>
       <div class="fg">
         <textarea id="notas" placeholder="Observaciones, anuncios, información extra..." style="min-height:90px;"></textarea>
