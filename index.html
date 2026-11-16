@@ -17,7 +17,7 @@
     }
   } catch (_) {}
 </script>
-<title>Programación — Templo Bíblico El Olivar</title>
+<title>Programación — Templo Bíblico Central</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilos.css">
@@ -93,11 +93,11 @@
     <div class="sidebar-logo">
       <div class="logo-mark">
         <div class="logo-icon">
-          <!-- Logo del Templo Bíblico El Olivar -->
-          <img src="img/3.png" alt="Templo Bíblico El Olivar">
+          <!-- Logo del Templo Bíblico Central -->
+          <img src="img/3.png" alt="Templo Bíblico Central">
         </div>
         <div class="logo-text">
-          Templo Bíblico El Olivar
+          Templo Bíblico Central
           <span>Sistema de Programación</span>
         </div>
       </div>
@@ -135,7 +135,7 @@
     <!-- Topbar -->
     <div class="topbar">
       <div class="topbar-left">
-        <h1>Programación Semanal</h1>
+        <h1 id="pageTitle">Programación Semanal</h1>
        
       </div>
       <div class="topbar-actions">
@@ -155,7 +155,7 @@
   <span>Descargar imagen</span>
 </button>
 
-        <button class="btn btn-primary" type="button" onclick="abrirDrawer()" aria-label="Crear nuevo servicio">
+        <button class="btn btn-primary" id="newServiceButton" type="button" onclick="abrirDrawer()" aria-label="Crear nuevo servicio">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M8 2v12M2 8h12"/>
           </svg>
@@ -166,6 +166,13 @@
 
     <!-- Content -->
     <div class="content">
+
+      <div class="view-switch" role="tablist" aria-label="Vista de programación">
+        <button class="view-switch-btn active" id="weeklyTab" type="button" role="tab" aria-selected="true" onclick="cambiarVista('semanal')"><i class="fas fa-calendar-week"></i> Semanal</button>
+        <button class="view-switch-btn" id="monthlyTab" type="button" role="tab" aria-selected="false" onclick="cambiarVista('mensual')"><i class="fas fa-calendar-alt"></i> Mensual</button>
+      </div>
+
+      <section class="program-view" id="weeklyView">
 
       <!-- Stats -->
       <div class="stats-row">
@@ -230,6 +237,20 @@
 
       <!-- Day grid -->
       <div id="daysContainer" class="day-grid"></div>
+
+      </section>
+
+      <section class="program-view monthly-view" id="monthlyView" hidden>
+        <div class="monthly-hero">
+          <div><p class="eyebrow">Agenda de la iglesia</p><h2 id="monthlyTitle">Programación mensual</h2><p id="monthlySubtitle">Organiza los cultos, actividades y fechas especiales del mes.</p></div>
+          <div class="monthly-controls"><button class="icon-btn" type="button" onclick="cambiarMes(-1)" aria-label="Mes anterior"><i class="fas fa-chevron-left"></i></button><input id="monthlyPicker" class="month-picker" type="month" aria-label="Seleccionar mes"><button class="icon-btn" type="button" onclick="cambiarMes(1)" aria-label="Mes siguiente"><i class="fas fa-chevron-right"></i></button><button class="btn btn-primary" type="button" onclick="abrirActividadMensual()"><i class="fas fa-plus"></i><span>Nueva actividad</span></button></div>
+        </div>
+        <div class="monthly-summary" id="monthlySummary"></div>
+        <div class="monthly-layout">
+          <div class="month-calendar-card"><div class="calendar-weekdays"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div><div class="month-calendar" id="monthCalendar"></div></div>
+          <aside class="monthly-agenda-card"><div class="section-card-head"><div><p class="eyebrow">Próximamente</p><h3>Agenda del mes</h3></div><span class="count-pill" id="monthlyCount">0</span></div><div class="monthly-agenda" id="monthlyAgenda"></div></aside>
+        </div>
+      </section>
 
     </div><!-- /content -->
 
@@ -431,6 +452,21 @@
 
 </div><!-- /drawer -->
 
+<div class="modal-overlay" id="monthlyModal" aria-hidden="true">
+  <div class="modal monthly-modal" role="dialog" aria-modal="true" aria-labelledby="monthlyModalTitle">
+    <div class="modal-head"><div><p class="eyebrow">Programación mensual</p><h3 class="modal-title" id="monthlyModalTitle">Nueva actividad</h3></div><button class="drawer-close" type="button" onclick="cerrarActividadMensual()" aria-label="Cerrar"><i class="fas fa-times"></i></button></div>
+    <form id="monthlyForm">
+      <input type="hidden" id="monthlyActivityId">
+      <div class="fg"><label for="monthlyActivityDate">Fecha</label><input id="monthlyActivityDate" type="date" required></div>
+      <div class="fg"><label for="monthlyActivityTitle">Actividad</label><input id="monthlyActivityTitle" type="text" placeholder="Ej. Culto de acción de gracias" required maxlength="80"></div>
+      <div class="two-fields"><div class="fg"><label for="monthlyActivityTime">Hora</label><input id="monthlyActivityTime" type="time"></div><div class="fg"><label for="monthlyActivityType">Tipo</label><select id="monthlyActivityType"><option value="Culto">Culto</option><option value="Estudio">Estudio bíblico</option><option value="Oración">Oración</option><option value="Jóvenes">Jóvenes</option><option value="Especial">Especial</option><option value="Reunión">Reunión</option></select></div></div>
+      <div class="fg"><label for="monthlyActivityLeader">Responsable / dirige</label><input id="monthlyActivityLeader" type="text" placeholder="Nombre del responsable" maxlength="80"></div>
+      <div class="fg"><label for="monthlyActivityNotes">Notas</label><textarea id="monthlyActivityNotes" placeholder="Tema, lugar o detalles opcionales" maxlength="180"></textarea></div>
+      <div class="modal-actions monthly-modal-actions"><button class="btn btn-danger" type="button" id="deleteMonthlyActivity" onclick="eliminarActividadMensual()" hidden>Eliminar</button><span class="modal-spacer"></span><button class="btn btn-ghost" type="button" onclick="cerrarActividadMensual()">Cancelar</button><button class="btn btn-primary" type="submit">Guardar actividad</button></div>
+    </form>
+  </div>
+</div>
+
 <!-- ══════════════════ MODAL CONFIRMAR ELIMINAR ══════════════════ -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal">
@@ -479,7 +515,7 @@
   <div class="transition-loader">
     <div class="loader-spinner"></div>
     <div class="loader-text">Cargando...</div>
-    <div class="loader-subtext">Templo Bíblico El Olivar</div>
+    <div class="loader-subtext">Templo Bíblico Central</div>
   </div>
 </div>
 

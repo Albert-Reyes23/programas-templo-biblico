@@ -22,9 +22,18 @@ export class GestorAjustes {
                 return new Ajustes();
             }
 
-            return new Ajustes(
-                JSON.parse(guardado)
-            );
+            const datos = JSON.parse(guardado);
+            const ajustes = new Ajustes(datos);
+
+            // Actualiza instalaciones que conservaron el nombre anterior.
+            if (datos.nombreIglesia !== ajustes.nombreIglesia) {
+                localStorage.setItem(
+                    this.CLAVE,
+                    JSON.stringify(ajustes)
+                );
+            }
+
+            return ajustes;
 
         } catch {
 

@@ -1,3 +1,5 @@
+import { Ajustes, NOMBRE_IGLESIA } from "../modelos/Ajustes.js";
+
 /**
  * Tamaño común de las exportaciones PNG y PDF.
  * La relación 4:3 reproduce la composición de la referencia suministrada.
@@ -1198,11 +1200,11 @@ export class GeneradorImagen {
 
     _nombreIglesia() {
         try {
-            if (typeof localStorage === "undefined") return "Templo Bíblico El Olivar";
+            if (typeof localStorage === "undefined") return NOMBRE_IGLESIA;
             const ajustes = JSON.parse(localStorage.getItem("ajustes_iglesia") ?? "{}");
-            return ajustes.nombreIglesia || "Templo Bíblico El Olivar";
+            return new Ajustes(ajustes).nombreIglesia;
         } catch {
-            return "Templo Bíblico El Olivar";
+            return NOMBRE_IGLESIA;
         }
     }
 

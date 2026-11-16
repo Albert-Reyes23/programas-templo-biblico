@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#eef2f7">
-<title>Ajustes — Templo Bíblico El Olivar</title>
+<title>Ajustes — Templo Bíblico Central</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/estilos.css">
@@ -69,7 +69,7 @@
           </svg>
         </div>
         <div class="logo-text">
-          Templo Bíblico El Olivar
+          Templo Bíblico Central
           <span>Sistema de Programación</span>
         </div>
       </div>
@@ -197,7 +197,7 @@
               <input
                 type="text"
                 id="nombreIglesia"
-                placeholder="Templo Bíblico El Olivar"
+                placeholder="Templo Bíblico Central"
               >
             </div>
 
@@ -357,7 +357,7 @@ window.guardarAjustes = function() {
     
     gestor.guardar({
         colorPrimario: document.getElementById("colorPrimario").value,
-        nombreIglesia: document.getElementById("nombreIglesia").value.trim() || "Templo Bíblico El Olivar",
+        nombreIglesia: document.getElementById("nombreIglesia").value.trim() || "Templo Bíblico Central",
         telefonoWhatsApp: document.getElementById("telefonoWhatsApp").value.trim(),
         theme: theme
     });
@@ -385,13 +385,13 @@ window.restaurarDefecto = function() {
 
     gestor.guardar({
         colorPrimario: "#1a56db",
-        nombreIglesia: "Templo Bíblico El Olivar",
+        nombreIglesia: "Templo Bíblico Central",
         telefonoWhatsApp: "",
         theme: "light"
     });
 
     document.getElementById("colorPrimario").value = "#1a56db";
-    document.getElementById("nombreIglesia").value = "Templo Bíblico El Olivar";
+    document.getElementById("nombreIglesia").value = "Templo Bíblico Central";
     document.getElementById("telefonoWhatsApp").value = "";
     setTheme('light');
     mostrarNotificacion("✓ Ajustes restaurados a valores por defecto", true);

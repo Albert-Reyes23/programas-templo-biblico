@@ -2,6 +2,7 @@ import {
     GeneradorImagen,
     TAMANO_EXPORTACION
 } from "../generarimg/GeneradorImagen.js";
+import { Ajustes, NOMBRE_IGLESIA } from "../modelos/Ajustes.js";
 
 /**
  * Empaqueta en PDF el mismo PNG creado por GeneradorImagen.
@@ -57,11 +58,11 @@ export class GeneradorPDF {
 
     _nombreIglesia() {
         try {
-            if (typeof localStorage === "undefined") return "Templo Bíblico El Olivar";
+            if (typeof localStorage === "undefined") return NOMBRE_IGLESIA;
             const ajustes = JSON.parse(localStorage.getItem("ajustes_iglesia") ?? "{}");
-            return ajustes.nombreIglesia || "Templo Bíblico El Olivar";
+            return new Ajustes(ajustes).nombreIglesia;
         } catch {
-            return "Templo Bíblico El Olivar";
+            return NOMBRE_IGLESIA;
         }
     }
 }

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   TEMPLO BÍBLICO EL OLIVAR — Sistema de Programación
+   TEMPLO BÍBLICO CENTRAL — Sistema de Programación
    Diseño: SaaS Premium / Dashboard empresarial
 ═══════════════════════════════════════════════════════════════ */
 
@@ -1259,3 +1259,41 @@ body.dark-mode #loader {
     border-radius: 8px;
   }
 }
+
+/* Programación mensual */
+.view-switch { display:inline-flex; gap:4px; padding:4px; margin:0 0 24px; background:rgba(17,58,128,.07); border:1px solid var(--border); border-radius:14px; }
+.view-switch-btn { border:0; border-radius:10px; padding:9px 13px; color:var(--text-soft); background:transparent; font-size:.82rem; font-weight:800; cursor:pointer; }
+.view-switch-btn i { margin-right:6px; }
+.view-switch-btn.active { color:var(--pri-strong); background:var(--surface); box-shadow:0 2px 8px rgba(17,58,128,.1); }
+.monthly-hero { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; padding:24px; border:1px solid rgba(17,58,128,.12); border-radius:var(--radius-xl); background:linear-gradient(120deg, #103a80 0%, #1a57b5 58%, #2f86c7 100%); color:#fff; box-shadow:0 18px 38px rgba(17,58,128,.18); }
+.eyebrow { margin:0 0 6px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.12em; font-size:.65rem; font-weight:800; }
+.monthly-hero .eyebrow { color:rgba(255,255,255,.7); }
+.monthly-hero h2 { margin:0; font:800 clamp(1.45rem,2.5vw,2rem)/1.05 'Manrope',sans-serif; letter-spacing:-.05em; }
+.monthly-hero p:not(.eyebrow) { margin:9px 0 0; color:rgba(255,255,255,.82); font-size:.9rem; }
+.monthly-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.monthly-hero .btn-primary { background:#fff; color:var(--pri-strong); box-shadow:none; }
+.icon-btn { width:38px; height:38px; border:1px solid rgba(255,255,255,.3); border-radius:11px; background:rgba(255,255,255,.12); color:#fff; cursor:pointer; }
+.month-picker { height:38px; padding:0 10px; border:1px solid rgba(255,255,255,.3); border-radius:11px; background:rgba(255,255,255,.12); color:#fff; font:700 .82rem 'Inter',sans-serif; color-scheme:dark; }
+.monthly-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:18px 0; }
+.month-stat { padding:15px 17px; border-radius:var(--radius-md); background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-soft); }
+.month-stat small { display:block; color:var(--text-muted); font-size:.68rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
+.month-stat strong { display:block; margin-top:5px; color:var(--text); font:800 1.42rem 'Manrope',sans-serif; letter-spacing:-.05em; }
+.monthly-layout { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(280px,.8fr); gap:18px; align-items:start; }
+.month-calendar-card,.monthly-agenda-card { background:rgba(255,255,255,.82); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-soft); overflow:hidden; }
+.calendar-weekdays,.month-calendar { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
+.calendar-weekdays { padding:13px 12px 9px; border-bottom:1px solid var(--border); }
+.calendar-weekdays span { text-align:center; color:var(--text-muted); font-size:.67rem; font-weight:800; text-transform:uppercase; }
+.month-calendar { padding:8px; gap:5px; }
+.calendar-day { position:relative; min-height:86px; padding:8px; border:1px solid transparent; border-radius:12px; background:rgba(17,58,128,.025); cursor:pointer; transition:.18s ease; }
+.calendar-day:hover { border-color:var(--pri-border); background:var(--pri-soft); }
+.calendar-day.muted { opacity:.35; cursor:default; }
+.calendar-day.today .calendar-date { display:inline-flex; width:23px; height:23px; align-items:center; justify-content:center; border-radius:50%; background:var(--pri); color:#fff; }
+.calendar-date { color:var(--text); font-size:.76rem; font-weight:800; }
+.calendar-events { display:grid; gap:3px; margin-top:6px; }
+.calendar-event { overflow:hidden; padding:3px 5px; border-left:3px solid var(--pri-accent); border-radius:4px; background:var(--pri-soft); color:var(--pri-strong); font-size:.62rem; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
+.calendar-event.event-Especial { border-color:#c88724; background:#fff6df; color:#8a5b0e; }.calendar-event.event-Jóvenes { border-color:#8b5cf6; background:#f3edff; color:#623cc3; }.calendar-event.event-Oración { border-color:#1f8a5d; background:#ebfff4; color:#176c49; }
+.section-card-head { display:flex; align-items:center; justify-content:space-between; padding:18px; border-bottom:1px solid var(--border); }.section-card-head h3 { margin:0; font:800 1.05rem 'Manrope',sans-serif; letter-spacing:-.04em; }.count-pill { min-width:28px; padding:5px 8px; border-radius:999px; color:var(--pri-strong); background:var(--pri-soft); font-size:.72rem; font-weight:800; text-align:center; }
+.monthly-agenda { display:grid; gap:2px; padding:7px; max-height:480px; overflow:auto; }.agenda-empty { padding:32px 14px; color:var(--text-muted); text-align:center; font-size:.88rem; }.agenda-item { display:grid; grid-template-columns:42px minmax(0,1fr) 25px; gap:10px; align-items:center; padding:11px; border-radius:12px; cursor:pointer; }.agenda-item:hover { background:var(--surface-2); }.agenda-date { color:var(--pri-strong); font-size:.73rem; font-weight:800; text-align:center; }.agenda-date b { display:block; font:800 1.25rem/1 'Manrope',sans-serif; letter-spacing:-.05em; }.agenda-title { overflow:hidden; color:var(--text); font-size:.83rem; font-weight:800; text-overflow:ellipsis; white-space:nowrap; }.agenda-meta { margin-top:3px; color:var(--text-muted); font-size:.71rem; }.agenda-edit { color:var(--text-muted); font-size:.77rem; }.modal-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:18px; }.monthly-modal { width:min(510px,92vw); }.monthly-modal .modal-title { margin:0; }.two-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }.monthly-modal-actions { margin-top:20px; }.modal-spacer { flex:1; }
+body.dark-mode .month-calendar-card,body.dark-mode .monthly-agenda-card,body.dark-mode .month-stat { background:rgba(20,29,45,.96); } body.dark-mode .calendar-day { background:rgba(255,255,255,.025); } body.dark-mode .calendar-event.event-Especial { background:rgba(200,135,36,.18); color:#f0c56d; } body.dark-mode .calendar-event.event-Jóvenes { background:rgba(139,92,246,.18); color:#c9b3ff; } body.dark-mode .calendar-event.event-Oración { background:rgba(31,138,93,.18); color:#7ee2b3; }
+@media (max-width:900px) { .monthly-hero { align-items:flex-start; flex-direction:column; padding:20px; }.monthly-controls { justify-content:flex-start; }.monthly-layout { grid-template-columns:1fr; }.calendar-day { min-height:72px; padding:6px; }.calendar-event { font-size:.56rem; }.monthly-hero .btn span { display:inline; }.monthly-controls .btn { min-height:38px; }.month-picker { max-width:138px; } }
+@media (max-width:560px) { .monthly-summary { grid-template-columns:1fr; }.calendar-weekdays { padding:10px 4px 7px; }.calendar-weekdays span { font-size:.57rem; }.month-calendar { gap:2px; padding:4px; }.calendar-day { min-height:60px; padding:4px; border-radius:8px; }.calendar-events { margin-top:3px; gap:2px; }.calendar-event { padding:2px 3px; }.two-fields { grid-template-columns:1fr; gap:0; } }
